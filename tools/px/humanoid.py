@@ -29,12 +29,13 @@ class Char:
                  hair='hair',style='cap',cap='cap',extras=()):
         s.__dict__.update(locals()); del s.__dict__['s']
         s.k=H/46.0; s.hs=(46.0/H)**0.45
+        s.hipU,s.shU,s.wU,s.hdU,s.waistW=15,31.5,19.5,38.5,7.6
     # landmark helpers (u = height above feet in Dec units)
     def Y(s,u): return FEET-u*s.k
     def build(s,pose):
         k,b=s.k,s.bulk; p=dict(LEAN=0,BOB=0); p.update(pose)
         sp=Spr(CW,CH); L=p['LEAN']; bob=p['BOB']
-        hipY=s.Y(15); shY=s.Y(31.5)+bob; wY=s.Y(19.5)+bob*0.5
+        hipY=s.Y(s.hipU); shY=s.Y(s.shU)+bob; wY=s.Y(s.wU)+bob*0.5
         def leg(side):
             hip=(CX+side*3.6*b+L*0.3,hipY)
             fx,fy=p.get('foot'+('R' if side>0 else 'L'),(side*4.2*b,0))
@@ -69,16 +70,21 @@ class Char:
             for side in (-1,1):
                 x=CX+side*12*b; sp.add(sp.R(x-0.8,shY+3,x+0.8,FEET,0.4),'crutch')
         leg(-1); leg(1)
-        sp.add(sp.P([(CX-7.6*b+L*0.5,wY),(CX+7.6*b+L*0.5,wY),(CX+7.2*b+L*0.3,hipY+1),(CX-7.2*b+L*0.3,hipY+1)]),s.pants)
-        sp.add(sp.P([(CX-9.5*b+L,shY),(CX+9.5*b+L,shY),(CX+7.6*b+L*0.5,wY+0.5),(CX-7.6*b+L*0.5,wY+0.5)]),s.top)
+        sp.add(sp.P([(CX-s.waistW*b+L*0.5,wY),(CX+s.waistW*b+L*0.5,wY),(CX+(s.waistW-0.2)*b+L*0.3,hipY+1),(CX-(s.waistW-0.2)*b+L*0.3,hipY+1)]),s.pants)
+        sp.add(sp.P([(CX-9.5*b+L,shY),(CX+9.5*b+L,shY),(CX+s.waistW*b+L*0.5,wY+0.5),(CX-s.waistW*b+L*0.5,wY+0.5)]),s.top)
         if 'vest' in s.extras: sp.add(sp.P([(CX-9.5*b+L,shY),(CX-2*b+L,shY),(CX-1.5*b+L*0.5,wY),(CX-7.6*b+L*0.5,wY)])|sp.P([(CX+2*b+L,shY),(CX+9.5*b+L,shY),(CX+7.6*b+L*0.5,wY),(CX+1.5*b+L*0.5,wY)]),'olivevest')
-        if s.top=='tank' or 'belt' in s.extras: sp.add(sp.R(CX-7.8*b+L*0.5,wY-1.2,CX+7.8*b+L*0.5,wY+1.6,0.7),'belt')
+        if s.top=='tank' or 'belt' in s.extras: sp.add(sp.R(CX-(s.waistW+0.2)*b+L*0.5,wY-1.2,CX+(s.waistW+0.2)*b+L*0.5,wY+1.6,0.7),'belt')
         if 'bag' in s.extras: sp.add(sp.R(CX+5*b+L,wY-1,CX+10*b+L,wY+5,1),'redbag')
         sp.add(sp.R(CX-3.4*b+L,shY-4.5*k,CX+3.4*b+L,shY+1.5,1.3),s.skin)
+        if 'traps' in s.extras:
+            sp.add(sp.P([(CX-3.6*b+L,shY-4.2*k),(CX+3.6*b+L,shY-4.2*k),(CX+8.6*b+L,shY+0.6),(CX-8.6*b+L,shY+0.6)]),s.skin)
+            sp.add(sp.P([(CX-6.2*b+L,shY+0.2),(CX+6.2*b+L,shY+0.2),(CX+5.4*b+L,shY+3.6),(CX-5.4*b+L,shY+3.6)]),s.top)
         hands={}
         for side in (-1,1): hands[side]=arm(side)
         # head
-        hx,hy=CX+L*1.1+p.get('HDX',0),s.Y(38.5)+bob+p.get('HDY',0); hr=5.8*s.hs*min(1,s.k**0.3)
+        hx,hy=CX+L*1.1+p.get('HDX',0),s.Y(s.hdU)+bob+p.get('HDY',0); hr=5.8*s.hs*min(1,s.k**0.3)
+        s.last_head=(hx,hy,hr)
+        nhead=len(sp.layers)
         head=sp.E(hx,hy,hr,hr*1.04)|sp.P([(hx-hr,hy),(hx+hr,hy),(hx+hr*0.82,hy+hr*0.86),(hx,hy+hr*1.2),(hx-hr*0.82,hy+hr*0.86)])
         sp.add(head,s.skin)
         st=s.style; hc=s.hair
@@ -123,14 +129,17 @@ class Char:
             for side in (-1,1):
                 ax=int(round(CX+side*9.6*b+L)); ay=int(round(shY+5*k))
                 for i in range(int(9*k)):
-                    c=((46,54,104),(200,56,52),(46,54,104),(64,170,160),(220,180,60))[i%5]
-                    D+=[(ax,ay+i,c),(ax-side,ay+i,c if i%2 else PAL[s.skin][2])]
+                    c=((36,50,98),(36,50,98),(200,52,54),(36,50,98),(70,150,148),(36,50,98))[i%6]
+                    D+=[(ax,ay+i,c)]+([(ax-side,ay+i,c)] if i%3==1 else [])
         if 'deck' in s.extras:
             h=hands[1]; D+=[(int(h[0])+x,int(h[1])+2,(64,216,232)) for x in (1,2,3)]
         if 'stetho' in s.extras:
             D+=[(int(CX+x+L),int(shY+y),(200,210,220)) for x,y in ((-3,1),(-2,2),(-1,3),(3,1),(2,2),(1,3),(0,4))]
         if 'rifle' in s.extras:
             D+=[(int(CX-6*b+i+L),int(shY+1+i*1.1),(60,60,70)) for i in range(12)]
+        if p.get('NOHEAD'):
+            sp.layers=sp.layers[:nhead]
+            D=[d for d in D if not (abs(d[0]-hx)<=hr+1 and d[1]<hy+hr*1.4)]
         img=sp.render([d for d in D if 0<=d[0]<CW and 0<=d[1]<CH])
         if 'flash' in p.get('items',()):
             img=img.copy(); h=hands[1]; im=img.load()
