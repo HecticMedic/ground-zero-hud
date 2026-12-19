@@ -73,3 +73,9 @@ Everything below is additive; old data keeps working (non-image scenes, 96 px si
 - To add someone: add a line to CAST in castall.py (height, bulk, skin, top, sleeves, pants, hair palette, style cap/bob/mohawk/ponytail/short/bald/hood, extras), rerun it, copy the files in, commit, bump the pin.
 
 - Master palette (Dec 18, 2026): every backdrop, sprite and portrait is remapped to the 48-color cyberpunk palette in `tools/px/palette.py` (nearest color in Lab space). castall.py does it automatically; for new backdrops, run `remap()` on the 320x180 image before doubling.
+
+## Art v8 (Dec 18, 2026): bigger cast, one style
+- Every character redrawn about 1.56x bigger in the same 96x96 frames (feet at row 90, 1 sprite px = 1 logical px). Real heights at ~0.92 px per inch: Dec 72 px (6'6"), Sayer and the borg ~71-72, Mateo 65, Rooster 64, Nico and Dell 62, Keys and the Abbess 58, Rina 59, the kid 48. No engine change.
+- Same proportions for everyone (Dec's v7 skeleton) and hand-pixeled heads from one shared kit (`tools/px/heads.py`: face shapes, hairstyles, caps, hoods, helmet, beards, stubble, goggles, glasses, masks).
+- Built in Aseprite: each character is `art/v8/NAME.aseprite` (layers body + head, tags per animation). Rebuild with `python3 tools/px/v8_build.py` (ONLY=dec,keys to limit).
+- Portraits: only Dec's is the new 64x64 style so far.

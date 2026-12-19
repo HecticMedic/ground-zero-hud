@@ -14,3 +14,6 @@ Aseprite runs on Aiden's PC through the `aseprite` connector; the shared folder 
 - Dec is done: `tools/px/dec_build.py` renders headless body frames with real proportions (Char attributes hipU/shU/wU/hdU/waistW; Dec 20.5/35.5/22.5/41.5/6.6, bulk 1.3, extras traps+belt+tattoos), then the 11x12 hand-pixeled head goes on its own `head` layer in `art/dec_body.aseprite` (tags stand/walk/punch/kick/block/down). Strips are exported per tag from Aseprite.
 - Portrait: `tools/px/por_dec.py` builds the 64x64 base, hand touch-ups live on the `touchup` layer of `art/por_dec.aseprite`; exported at 2x to por/dec.png.
 - Next: the rest of the cast still uses the old chibi head (12 px). Give each the same treatment (proportions + hand head + 64px portrait) so they match Dec.
+
+## v8 (Dec 18, 2026): whole cast at 1.56x
+`tools/px/v8_build.py` holds the CAST table (height px, bulk, skin, clothes, hair, head style, face, head extras, body extras, anims) and writes `NAME_body.png` + `NAME_head.png` sheets plus `meta.json` (tags). On Aiden's PC, the Aseprite Lua step turns each pair into `src/v8/NAME.aseprite` and exports per-tag strips; those strips go in `spr/`. `sprite.py` now adds form shading (lit left band, shadow right band, dithered seam) so big shapes don't go flat.

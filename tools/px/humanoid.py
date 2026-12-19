@@ -62,13 +62,13 @@ class Char:
             fist=sp.E(Hn[0],Hn[1]+1.2,3.0*b+0.3,2.5*b+0.2)
             sp.add(fist,s.skin)
             if side>0 and 'gun' in p.get('items',()):
-                g=sp.R(Hn[0]+1,Hn[1]-1.2,Hn[0]+7,Hn[1]+0.8,0.3)|sp.R(Hn[0]+1,Hn[1],Hn[0]+3,Hn[1]+3,0.3)
+                g=sp.R(Hn[0]+1,Hn[1]-1.2*k,Hn[0]+7*k,Hn[1]+0.8*k,0.3)|sp.R(Hn[0]+1,Hn[1],Hn[0]+3*k,Hn[1]+3*k,0.3)
                 sp.add(g,'gun')
             return Hn
         # order: crutches back, legs, torso, arms, head
         if 'crutches' in s.extras:
             for side in (-1,1):
-                x=CX+side*12*b; sp.add(sp.R(x-0.8,shY+3,x+0.8,FEET,0.4),'crutch')
+                x=CX+side*12*b; sp.add(sp.R(x-1.2,shY+3,x+1.2,FEET,0.4),'crutch')
         leg(-1); leg(1)
         sp.add(sp.P([(CX-s.waistW*b+L*0.5,wY),(CX+s.waistW*b+L*0.5,wY),(CX+(s.waistW-0.2)*b+L*0.3,hipY+1),(CX-(s.waistW-0.2)*b+L*0.3,hipY+1)]),s.pants)
         sp.add(sp.P([(CX-9.5*b+L,shY),(CX+9.5*b+L,shY),(CX+s.waistW*b+L*0.5,wY+0.5),(CX-s.waistW*b+L*0.5,wY+0.5)]),s.top)
@@ -132,11 +132,11 @@ class Char:
                     c=((36,50,98),(36,50,98),(200,52,54),(36,50,98),(70,150,148),(36,50,98))[i%6]
                     D+=[(ax,ay+i,c)]+([(ax-side,ay+i,c)] if i%3==1 else [])
         if 'deck' in s.extras:
-            h=hands[1]; D+=[(int(h[0])+x,int(h[1])+2,(64,216,232)) for x in (1,2,3)]
+            h=hands[1]; D+=[(int(h[0])+x,int(h[1])+2+y,(64,216,232)) for x in (1,2,3,4) for y in (0,1)]
         if 'stetho' in s.extras:
-            D+=[(int(CX+x+L),int(shY+y),(200,210,220)) for x,y in ((-3,1),(-2,2),(-1,3),(3,1),(2,2),(1,3),(0,4))]
+            D+=[(int(CX+x*k*0.75+L+dx),int(shY+y*k*0.75),(200,210,220)) for x,y in ((-3,1),(-2,2),(-1,3),(3,1),(2,2),(1,3),(0,4)) for dx in (0,)]
         if 'rifle' in s.extras:
-            D+=[(int(CX-6*b+i+L),int(shY+1+i*1.1),(60,60,70)) for i in range(12)]
+            D+=[(int(CX-6*b+i+L+w),int(shY+1+i*1.1),(60,60,70)) for i in range(int(12*k*0.8)) for w in (0,1)]
         if p.get('NOHEAD'):
             sp.layers=sp.layers[:nhead]
             D=[d for d in D if not (abs(d[0]-hx)<=hr+1 and d[1]<hy+hr*1.4)]

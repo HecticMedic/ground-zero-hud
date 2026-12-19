@@ -41,6 +41,21 @@ class Spr:
             sh=m & ~shift(m,-1,-1); dsh=m & ~shift(m,-2,-2)
             img[m]=c[1]+(255,); img[dsh]=c[2]+(255,); img[sh]=c[3]+(255,)
             img[hl2 & ~dsh]=c[0]+(255,)
+            # form shading across each horizontal run: lit left band, shadow right band, dithered seam
+            ys,xs=np.nonzero(m)
+            for y in np.unique(ys):
+                row=m[y]; x=0
+                while x<W:
+                    if not row[x]: x+=1; continue
+                    x0=x
+                    while x<W and row[x]: x+=1
+                    L=x-x0
+                    if L>=5:
+                        for i in range(L):
+                            t=(i+0.5)/L; X=x0+i
+                            if sh[y,X] or dsh[y,X]: continue
+                            if t>0.66 or (t>0.58 and (X+y)%2==0): img[y,X]=c[2]+(255,)
+                            elif L>=7 and (t<0.16 or (t<0.24 and (X+y)%2==0)) and not hl2[y,X]: img[y,X]=c[0]+(255,)
             if inner:
                 er=m & shift(m,1,0) & shift(m,-1,0) & shift(m,0,1) & shift(m,0,-1)
                 rim=m & ~er & full
