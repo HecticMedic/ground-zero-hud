@@ -34,7 +34,7 @@ class Char:
     def Y(s,u): return FEET-u*s.k
     def build(s,pose):
         k,b=s.k,s.bulk; p=dict(LEAN=0,BOB=0); p.update(pose)
-        sp=Spr(CW,CH); L=p['LEAN']; bob=p['BOB']
+        sp=Spr(CW,CH); L=p['LEAN']; bob=p['BOB']; s._legs={}; s._arms={}
         hipY=s.Y(s.hipU); shY=s.Y(s.shU)+bob; wY=s.Y(s.wU)+bob*0.5
         def leg(side):
             hip=(CX+side*3.6*b+L*0.3,hipY)
@@ -43,6 +43,7 @@ class Char:
             kn=p.get('knee'+('R' if side>0 else 'L'))
             knee=(CX+kn[0],FEET-kn[1]) if kn else ((hip[0]+foot[0])/2,(hip[1]+foot[1])/2)
             r=3.2*b
+            s._legs[side]=(hip,knee,foot)
             stump=(side<0 and 'stumpL' in s.extras)
             m=sp.C(*hip,*knee,r)
             if not stump: m=m|sp.C(*knee,*foot,r*0.95)
@@ -59,6 +60,7 @@ class Char:
             col=s.top if s.sleeves else s.skin
             m=sp.C(*sh,*E,3.0*b)|sp.C(*E,*Hn,2.9*b)|sp.E(sh[0]-side*0.3,sh[1]-0.4,3.4*b,2.7*b)
             sp.add(m,col)
+            s._arms[side]=(sh,E,Hn)
             fist=sp.E(Hn[0],Hn[1]+1.2,3.0*b+0.3,2.5*b+0.2)
             sp.add(fist,s.skin)
             if side>0 and 'gun' in p.get('items',()):
@@ -78,7 +80,11 @@ class Char:
         sp.add(sp.R(CX-3.4*b+L,shY-4.5*k,CX+3.4*b+L,shY+1.5,1.3),s.skin)
         if 'traps' in s.extras:
             sp.add(sp.P([(CX-3.6*b+L,shY-4.2*k),(CX+3.6*b+L,shY-4.2*k),(CX+8.6*b+L,shY+0.6),(CX-8.6*b+L,shY+0.6)]),s.skin)
-            sp.add(sp.P([(CX-6.2*b+L,shY+0.2),(CX+6.2*b+L,shY+0.2),(CX+5.4*b+L,shY+3.6),(CX-5.4*b+L,shY+3.6)]),s.top)
+            # scoop neckline showing the chest, then tank straps over the traps
+            sp.add(sp.E(CX+L,shY+0.6*k,3.2*b,2.6*k),s.skin)
+            for sd in (-1,1):
+                x0=CX+sd*4.2*b+L
+                sp.add(sp.P([(x0-1.1*b,shY-2.6*k),(x0+1.1*b,shY-2.6*k),(x0+1.3*b,shY+3*k),(x0-1.3*b,shY+3*k)]),s.top,inner=False)
         hands={}
         for side in (-1,1): hands[side]=arm(side)
         # head
@@ -137,6 +143,7 @@ class Char:
             D+=[(int(CX+x*k*0.75+L+dx),int(shY+y*k*0.75),(200,210,220)) for x,y in ((-3,1),(-2,2),(-1,3),(3,1),(2,2),(1,3),(0,4)) for dx in (0,)]
         if 'rifle' in s.extras:
             D+=[(int(CX-6*b+i+L+w),int(shY+1+i*1.1),(60,60,70)) for i in range(int(12*k*0.8)) for w in (0,1)]
+        D+=s.details(p,hipY,shY,wY,L,b,k)
         if p.get('NOHEAD'):
             sp.layers=sp.layers[:nhead]
             D=[d for d in D if not (abs(d[0]-hx)<=hr+1 and d[1]<hy+hr*1.4)]
@@ -147,6 +154,92 @@ class Char:
                 x,y=int(h[0]+dx),int(h[1]+dy)
                 if 0<=x<CW and 0<=y<CH: im[x,y]=c+(255,)
         return img
+def _line(a,b):
+    x0,y0=a; x1,y1=b; n=int(max(abs(x1-x0),abs(y1-y0)))+1
+    return [(int(round(x0+(x1-x0)*i/max(1,n-1))),int(round(y0+(y1-y0)*i/max(1,n-1)))) for i in range(n)]
+def _details(s,p,hipY,shY,wY,L,b,k):
+    D=[]; pc=PAL[s.pants]; bc=PAL[s.boots]; sk=PAL[s.skin]; tc=PAL[s.top]
+    top_on_arm=s.top if s.sleeves else s.skin
+    for side,(hip,knee,foot) in s._legs.items():
+        if side<0 and 'stumpL' in s.extras: continue
+        kx,ky=int(round(knee[0])),int(round(knee[1]))
+        for dx in (-1,0,1): D.append((kx+dx,ky,pc[3],s.pants))
+        D.append((kx-side,ky-1,pc[0],s.pants)); D.append((kx,ky+2,pc[2],s.pants))
+        # shin fold
+        mx,my=(knee[0]+foot[0])/2,(knee[1]+foot[1])/2
+        D.append((int(mx)+side,int(my),pc[2],s.pants))
+        # thigh fold from crotch
+        D+=[(x,y,pc[2],s.pants) for x,y in _line((hip[0]-side*1.5*b,hip[1]+3),(hip[0]-side*0.5*b,hip[1]+6))]
+        if 'cargo' in s.extras:
+            px=int(hip[0]+side*2.2*b); py=int(hip[1]+(knee[1]-hip[1])*0.35)
+            for x in range(px-2,px+2): D+=[(x,py,pc[3],s.pants),(x,py+5,pc[3],s.pants)]
+            for y in range(py,py+6): D+=[(px-2,y,pc[3],s.pants),(px+1,y,pc[3],s.pants)]
+            D+=[(x,py+1,pc[0],s.pants) for x in range(px-1,px+1)]
+        if s.pants=='denim':
+            D+=[(x,y,(200,140,70),s.pants) for (x,y) in _line((hip[0]+side*2.6*b,hip[1]+2),(knee[0]+side*2.4*b,knee[1]))[::2]]
+        # boots: sole, laces, toe shine
+        fx,fy=foot; bw=4.3*b+0.4
+        sy=int(round(fy+2.4*k)); 
+        for x in range(int(fx-bw+side*0.6)+1,int(fx+bw+side*0.6)): D.append((x,sy,(150,140,146),s.boots))
+        D+=[(int(fx)+side*1,int(fy)-1,bc[0],s.boots),(int(fx)-side*1,int(fy),bc[0],s.boots)]
+        D.append((int(fx+side*bw*0.6),int(fy+1),bc[0],s.boots))
+    for side,(sh,E,Hn) in s._arms.items():
+        mat=top_on_arm; ac=PAL[mat]
+        ex,ey=int(round(E[0])),int(round(E[1]))
+        if s.sleeves:
+            D+=[(ex-side,ey,ac[3],mat),(ex,ey+1,ac[3],mat),(ex+side,ey-1,ac[2],mat)]
+            # cuff line near wrist
+            cx,cy=Hn[0]+(E[0]-Hn[0])*0.25,Hn[1]+(E[1]-Hn[1])*0.25
+            for dx in (-2,-1,0,1,2): D.append((int(cx)+dx,int(cy),ac[3],mat))
+        else:
+            # deltoid split and bicep highlight
+            dx,dy=sh[0]+(E[0]-sh[0])*0.35,sh[1]+(E[1]-sh[1])*0.35
+            D+=[(int(dx)+side*2,int(dy),sk[2],mat),(int(dx)+side*1,int(dy)+1,sk[2],mat)]
+            bx,by=sh[0]+(E[0]-sh[0])*0.6,sh[1]+(E[1]-sh[1])*0.6
+            D+=[(int(bx)-side,int(by),sk[0],mat),(int(bx)-side,int(by)+1,sk[0],mat)]
+            D+=[(ex,ey,sk[2],mat),(ex-side,ey,sk[2],mat)]
+        # knuckles + thumb
+        hx,hy=Hn[0],Hn[1]+1.2
+        for dx in (-2,0,2): D.append((int(round(hx))+dx,int(round(hy-1.0*b)),sk[2],s.skin))
+        D.append((int(round(hx))-side*2,int(round(hy)),sk[0],s.skin))
+        if 'seams' in s.extras:
+            pts=_line((E[0]+side*2.4*b,E[1]+1),(Hn[0]+side*2.0*b,Hn[1]-1.5))
+            D+=[(x,y,(224,252,255) if i%3 else (150,238,255),(s.skin,)) for i,(x,y) in enumerate(pts)]
+            D+=[(ex+side*2,ey,(150,238,255),(s.skin,)),(int(sh[0]),int(sh[1])+1,(150,238,255),(s.skin,))]
+        if 'sleeve_tats' in s.extras:
+            N=(36,50,98); R=(200,52,54); T=(70,150,148); Y=(220,180,60)
+            rose=[".NN.","NRRN","NRRN",".NT."]; swal=["N..N","NNNN",".NN.",".N.."]; star=[".Y.","YNY",".Y."]
+            motifs=[rose,swal] if side>0 else [swal,star]
+            for j,mo in enumerate(motifs):
+                t=0.28+0.42*j
+                mx,my=E[0]+(Hn[0]-E[0])*t,E[1]+(Hn[1]-E[1])*t
+                ox,oy=int(round(mx))-len(mo[0])//2,int(round(my))-len(mo)//2
+                for yy,row in enumerate(mo):
+                    for xx,ch in enumerate(row):
+                        if ch!='.': D.append((ox+xx,oy+yy,{'N':N,'R':R,'T':T,'Y':Y}[ch],(s.skin,)))
+            # upper arm piece: a dagger
+            ux,uy=sh[0]+(E[0]-sh[0])*0.55,sh[1]+(E[1]-sh[1])*0.55
+            for yy in range(-2,3): D.append((int(ux),int(uy)+yy,N if yy>-2 else Y,(s.skin,)))
+            D.append((int(ux)-1,int(uy)-1,N,(s.skin,))); D.append((int(ux)+1,int(uy)-1,N,(s.skin,)))
+    # torso: collar, zip, folds, belt buckle
+    cx=int(round(CX+L*0.7)); tmat=s.top
+    if s.sleeves or s.top not in ('tank','gray'):
+        D+=[(cx-1,int(shY+1),tc[3],tmat),(cx,int(shY+2),tc[3],tmat),(cx+1,int(shY+1),tc[3],tmat)]
+    if s.top in ('jacket','leather','tanjacket','navy','tidewell','hivis','turnout','redhood','suit'):
+        for y in range(int(shY+3),int(wY)): D.append((cx,y,tc[3],tmat))
+        D.append((cx+1,int(shY+4),(200,206,214),tmat))
+    if s.top=='hivis' or s.top=='turnout':
+        for x in range(int(CX-7*b+L),int(CX+7*b+L)): D.append((x,int(wY-3),(230,236,240),tmat))
+    D+=[(x,y,tc[2],tmat) for x,y in _line((CX-3*b+L,wY-2),(CX-1*b+L,wY-4))]
+    D+=[(x,y,tc[2],tmat) for x,y in _line((CX+4*b+L,wY-3),(CX+2*b+L,wY-1))]
+    if s.top in ('gray','tank'):
+        # tank: pec line and strap edges
+        D+=[(x,int(shY+4*k),tc[2],tmat) for x in range(int(CX-5*b+L),int(CX-1*b+L))]
+        D+=[(x,int(shY+4*k),tc[3],tmat) for x in range(int(CX+1*b+L),int(CX+5*b+L))]
+    if 'belt' in s.extras or s.top=='tank':
+        D+=[(cx,int(wY),(220,220,226),'belt'),(cx+1,int(wY),(170,170,180),'belt'),(cx,int(wY)+1,(170,170,180),'belt')]
+    return D
+Char.details=_details
 POSES={
  'stand':[{},{'BOB':1}],
  'walk':[{'footL':(-7,0),'footR':(6,2.5),'handL':(-14,14),'handR':(6,15),'LEAN':1},

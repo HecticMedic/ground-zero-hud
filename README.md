@@ -79,3 +79,4 @@ Everything below is additive; old data keeps working (non-image scenes, 96 px si
 - Same proportions for everyone (Dec's v7 skeleton) and hand-pixeled heads from one shared kit (`tools/px/heads.py`: face shapes, hairstyles, caps, hoods, helmet, beards, stubble, goggles, glasses, masks).
 - Built in Aseprite: each character is `art/v8/NAME.aseprite` (layers body + head, tags per animation). Rebuild with `python3 tools/px/v8_build.py` (ONLY=dec,keys to limit).
 - Portraits: only Dec's is the new 64x64 style so far.
+- v8.1 detail pass: neon rim light on each figure's back edge, outlines tinted by what they wrap, knee/elbow creases, cuffs, knuckles, boot soles and laces, zips and collars, belt buckles, cargo pockets (Dec), denim stitching, bare-arm muscle lines, Dec's chrome forearm seams and traditional tattoos, tank straps and neckline.

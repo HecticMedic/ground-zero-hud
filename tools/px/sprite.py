@@ -61,8 +61,34 @@ class Spr:
                 rim=m & ~er & full
                 img[rim]=tuple(int(v*0.5) for v in c[3])+(255,)
             full|=m
-        for x,y,col in dots: img[y,x]=tuple(col)+(255,)
+        for d in dots:
+            x,y,col=d[0],d[1],d[2]
+            if not (0<=x<W and 0<=y<H): continue
+            if len(d)>3 and d[3]:
+                cur=tuple(int(v) for v in img[y,x,:3]); mats=d[3] if isinstance(d[3],(list,tuple)) else [d[3]]
+                ok=any(cur in [tuple(t) for t in PAL[m]] for m in mats) and img[y,x,3]>0
+                if not ok: continue
+            img[y,x]=tuple(col)+(255,)
         A=img[...,3]>0
+        # rim light: right edge of the figure, upper part, cool neon
+        ys=np.nonzero(A.any(1))[0]
+        if len(ys):
+            top,bot=ys.min(),ys.max(); cut=top+(bot-top)*0.78
+            rim=A & ~shift(A,-1,0)
+            for y,x in zip(*np.nonzero(rim)):
+                if y<cut:
+                    c=img[y,x,:3].astype(int); img[y,x,:3]=(c*0.55+np.array((150,226,250))*0.45).astype(np.uint8)
+        # selective outline: tinted by the pixel it wraps, darker on the bottom/right
         edge=(shift(A,1,0)|shift(A,-1,0)|shift(A,0,1)|shift(A,0,-1))&~A
-        img[edge]=OUT+(255,)
+        out=img.copy()
+        for y,x in zip(*np.nonzero(edge)):
+            best=None
+            for dx,dy,f in ((1,0,0.42),(0,1,0.42),(-1,0,0.30),(0,-1,0.30)):
+                X,Y=x+dx,y+dy
+                if 0<=X<W and 0<=Y<H and A[Y,X]:
+                    best=(img[Y,X,:3].astype(int),f); break
+            if best is None: out[y,x]=OUT+(255,); continue
+            c,f=best; o=np.array(OUT)
+            out[y,x,:3]=(c*f+o*(1-f)).astype(np.uint8); out[y,x,3]=255
+        img=out
         return Image.fromarray(img,'RGBA')

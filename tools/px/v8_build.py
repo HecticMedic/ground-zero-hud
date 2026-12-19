@@ -17,7 +17,7 @@ PAL.update({'gray':[(206,206,214),(162,164,176),(118,120,134),(80,82,96)],
  'tidewell':[(150,160,170),(112,122,134),(80,88,100),(54,60,70)]})
 # name: H, bulk, skin, top, sleeves, pants, hair-pal, head-style, face, head extras, cap-pal, body extras, anims
 CAST={
- 'dec':(72,1.3,'skin','gray',False,'pants','hair','backcap','broad',('stubble',),'cap',('tattoos','traps','belt'),['stand','walk','punch','kick','block','down']),
+ 'dec':(72,1.3,'skin','gray',False,'pants','hair','backcap','broad',('stubble',),'cap',('traps','belt','cargo','seams','sleeve_tats'),['stand','walk','punch','kick','block','down']),
  'keys':(58,0.68,'skin_pale','jacket',True,'black','khair','bob','normal',('goggles',),None,('deck',),['stand','walk','aim','shoot','down']),
  'rina':(59,0.72,'skin_light','jacket',True,'black','brownhair','ponytail','normal',(),None,('vest','crutches','stumpL'),['crutch','down']),
  'mateo':(65,0.88,'skin_tan','tanjacket',True,'black','blackhair','short','normal',('beard',),None,('rifle',),['stand','walk','aim','shoot','down']),
