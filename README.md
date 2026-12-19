@@ -34,3 +34,18 @@ Set `scene.bg` to a backdrop name and the screen switches to a 320x180 canvas th
 - Effects: fire {x,y,w}, smoke {x,y,w}, flash {x,y}, hit {x,y}, glow {x,y,r,c}, light {c,a,blink} (whole-screen tint, e.g. a siren), `scene.weather: "rain"`, `scene.tint: [color, alpha]`.
 
 - Speaker portraits in the text box are drawn in code (not Blender), keyed by `who` (dec, keys, rina, mateo, rooster, nico, dell, abbess, sayer) or a custom `face`.
+
+
+## v5: 2x art, sprite strips, animation, portraits, sound
+Everything below is additive; old data keeps working (non-image scenes, 96 px single-frame sprites).
+
+- **640x360 backdrops.** In image mode the canvas is 640x360 device pixels, but ALL data coordinates stay in the same 320x180 logical space (x 0..320, feet line `scene.feet` default 160). Draw `bg/NAME.png` at 640x360 (a 320x180 one still works, it is just scaled up). Effects (rain, flash, fire, smoke, glow, light, tint) are drawn in logical coordinates and look crisp at 2x.
+- **Sprite strips.** `spr/NAME_POSE.png` may be a horizontal strip of N square frames. Frame size = image height (192 for new art, 96 for old); frame count = width / height. Every frame is drawn as 96x96 logical with feet at row 90 and center x 48, so a 192 px frame is drawn at half scale. A plain 96x96 file is just a 1-frame strip.
+- **Playback.** Poses `stand`, `crutch`, `idle` loop at 3 fps and `walk` loops at 8 fps. Every other pose (punch, kick, aim, shoot, block, hit, down...) plays once at 10 fps and holds its last frame. Playback restarts whenever the text-box page changes, so a punch replays when you tap to the next page. Per-sprite overrides: `fps`, `loop` (true/false), `frame` (force a fixed frame index).
+- **Movement.** `move:{to:200,secs:1}` slides the sprite from `x` to `to` once (restarts on page change). With `walkWith:"dec_walk"` that file is drawn while moving and `s` is drawn once it arrives: `{t:"p", s:"dec_stand", x:100, move:{to:200,secs:1}, walkWith:"dec_walk"}`. `flip`, `z`, `sc`, `hit` work as before.
+- **Page props.** A page may carry `props` which replaces `scene.props` while that page is shown. A page without `props` keeps the previous page's props (going Back restores the right ones). One turn can show a short sequence.
+- **Portraits.** For a page, `por` (or else `who`, lowercased) first tries `por/NAME.png` (128x128, drawn pixelated into the portrait slot). If it fails to load, the code-drawn face (`LOOKS` or a custom `face`) is used. A page with a custom `face` and no `por` keeps its custom face.
+- **Sound** (WebAudio, synthesized, no audio files). A `SOUND OFF/ON` button sits in the top row (44 px target). Default off; the choice is saved in localStorage (`gz_sound`). The AudioContext is only created/resumed inside a tap, as iOS requires, so if the saved choice is ON the first tap in the widget wakes it. Master gain is about 0.35 with a compressor.
+  - `page.sfx`: a name or an array of names, played when that page is shown (only if sound is ON and running). Names: `punch`, `kick`, `shot`, `smg` (3 rapid shots), `horn` (air horn), `radio`, `hit`, `door`, `glass`, `siren`, `beep`. Choice buttons play a soft `beep` when sound is on.
+  - `scene.ambient`: `"rain"`, `"fire"`, `"city"` or `"hum"`; a loop that starts when sound is on and stops when it is turned off.
+- Nothing throws if images fail to load or `window.sendPrompt` is missing. `GZ._sfx` exposes `play`, `names`, `AU` for testing.
