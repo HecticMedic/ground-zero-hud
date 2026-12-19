@@ -1,0 +1,107 @@
+{
+ "dec": {
+  "height": 2.42,
+  "bulk": 1.75,
+  "skin": "#c8936a",
+  "top": "#8a8e98",
+  "pants": "#4a5232",
+  "boots": "#201c1a",
+  "hair": "#141014",
+  "style": "cap",
+  "cap": "#3a3a48",
+  "sleeves": "none",
+  "seams": true,
+  "eyes": "#3f9a5a",
+  "poses": [
+   "stand",
+   "punch",
+   "block",
+   "down"
+  ]
+ },
+ "keys": {
+  "height": 1.55,
+  "bulk": 0.85,
+  "skin": "#ecc8a8",
+  "top": "#3d2a4a",
+  "pants": "#1a1420",
+  "boots": "#141014",
+  "hair": "#3a2048",
+  "style": "bob",
+  "goggles": "#40d8e0",
+  "sleeves": "long",
+  "item": "deck",
+  "poses": [
+   "stand",
+   "aim",
+   "down"
+  ]
+ },
+ "rina": {
+  "height": 1.66,
+  "bulk": 0.8,
+  "skin": "#c99a72",
+  "top": "#4a4a3e",
+  "vest": "#7a7a5a",
+  "pants": "#2a2a30",
+  "hair": "#6a4228",
+  "style": "pony",
+  "sleeves": "long",
+  "stump": true,
+  "crutches": true,
+  "poses": [
+   "crutch",
+   "down"
+  ]
+ },
+ "mateo": {
+  "height": 1.8,
+  "bulk": 1.0,
+  "skin": "#b07a52",
+  "top": "#4c5a3a",
+  "pants": "#2b2f24",
+  "hair": "#141012",
+  "style": "buzz",
+  "sleeves": "long",
+  "item": "rifle",
+  "poses": [
+   "stand",
+   "aim",
+   "down"
+  ]
+ },
+ "rooster": {
+  "height": 1.78,
+  "bulk": 1.0,
+  "skin": "#e0b48c",
+  "top": "#4a3226",
+  "pants": "#1f1f24",
+  "hair": "#e0402a",
+  "style": "mohawk",
+  "sleeves": "long",
+  "item": "pistol",
+  "poses": [
+   "stand",
+   "aim",
+   "down"
+  ]
+ },
+ "nico": {
+  "height": 1.72,
+  "bulk": 0.85,
+  "skin": "#c08a64",
+  "top": "#2e4266",
+  "pants": "#2b2f3a",
+  "hair": "#20160f",
+  "style": "short",
+  "sleeves": "long",
+  "stetho": true,
+  "bag": "#9a1a18",
+  "poses": [
+   "stand",
+   "aim",
+   "down"
+  ],
+  "item": "pistol"
+ }
+}
