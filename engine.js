@@ -268,15 +268,19 @@ const failed=i=>!!(i&&(i._err||(i.complete&&!i.naturalWidth)));
 const W2=320,H2=180;let parts2=[],drops2=[];
 let T0=performance.now(); /* animation clock: restarts on render and on every page change */
 
-const LOOP_POSES={stand:1,crutch:1,idle:1,walk:1};
+const LOOP_POSES={stand:1,crutch:1,idle:1,walk:1,aim:1,guard:1};
 const DEF_FPS={stand:3,crutch:3,idle:3,walk:8};
+/* v9 (192 px strips with in-betweens): faster playback so the extra frames read as smooth motion */
+const HD_FPS={stand:6,crutch:6,idle:6,walk:12,aim:5,guard:5};
+/* v9: sprites are tinted by the room's light so they sit in the backdrop. scene.amb overrides; amb:false turns it off */
+const BG_AMB={station:'#a6a6d6',docks:'#b0b0de',kitchen:'#ecdfd8',okoro:'#e6d6cc',dell:'#e6d6cc',agnes:'#e2d8d0'};
 function poseOf(name){const k=String(name||'').lastIndexOf('_');return k<0?'':name.slice(k+1)}
-function animFrame(p,pose,n,t){
+function animFrame(p,pose,n,t,hd){
   if(p.frame!=null&&!isNaN(+p.frame))return Math.max(0,Math.min(n-1,+p.frame|0));
   if(n<=1)return 0;
-  const loop=p.loop!=null?!!p.loop:!!LOOP_POSES[pose];
+  const loop=p.loop!=null?!!p.loop:!!(LOOP_POSES[pose]&&(hd||(pose!=='aim'&&pose!=='guard')));
   if(RM)return loop?0:n-1;
-  const fps=+p.fps||DEF_FPS[pose]||10;
+  const fps=+p.fps||(hd?(HD_FPS[pose]||12):(DEF_FPS[pose]||10));
   const idx=Math.floor(t/1000*fps);
   return loop?idx%n:Math.min(n-1,idx);
 }
@@ -289,7 +293,18 @@ function flashFrame(sp,sx,fh){
   c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,255,255,.75)';c.fillRect(0,0,fh,fh);
   return t;
 }
-const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer'];
+let AMBCV=null;
+function ambFrame(sp,sx,fh,c){
+  if(!AMBCV)AMBCV=document.createElement('canvas');
+  const t=AMBCV;if(t.width!==fh||t.height!==fh){t.width=fh;t.height=fh}
+  const x=t.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,fh,fh);
+  x.drawImage(sp,sx,0,fh,fh,0,0,fh,fh);
+  x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,fh,fh);
+  x.globalCompositeOperation='destination-in';x.drawImage(sp,sx,0,fh,fh,0,0,fh,fh);
+  x.globalCompositeOperation='source-over';
+  return t;
+}
+const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer','agnes'];
 function drawSprite(g,p,feet){
   const now=performance.now(),base=img('spr/'+p.s+'.png');
   let sp=base,pose=poseOf(p.s),x=p.x,moving=false,walk=null,t0=Math.max(T0,base._lt||0);
@@ -306,11 +321,14 @@ function drawSprite(g,p,feet){
   }
   if(!loaded(sp))return;
   const fh=sp.naturalHeight,n=Math.max(1,Math.round(sp.naturalWidth/fh));
-  const fi=animFrame(p,pose,n,Math.max(0,now-t0)),k=p.sc||1,fy=Math.round(feet+(p.z||0));x=Math.round(x);
+  const hd=fh>100,oy=hd?-90.5:-90;
+  const fi=animFrame(p,pose,n,Math.max(0,now-t0),hd),k=p.sc||1,fy=Math.round(feet+(p.z||0));x=Math.round(x);
   {const rw=Math.round((String(p.s).endsWith('_down')?26:12)*k);g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(x-rw+2,fy-1,rw*2-4,1);g.fillRect(x-rw,fy,rw*2,1);g.fillRect(x-rw+2,fy+1,rw*2-4,1);g.globalAlpha=1;}
-  let src=sp,sx=fi*fh;
-  g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);g.drawImage(src,sx,0,fh,fh,-48,fh>100?-94:-90,96,96);
-  if(p.hit&&frame%8<4){g.globalAlpha=.5;g.drawImage(flashFrame(sp,sx,fh),0,0,fh,fh,-48,fh>100?-94:-90,96,96);g.globalAlpha=1}
+  let src=sp,sx=fi*fh;const sc_=S.scene||{},amb=sc_.amb===false?null:(sc_.amb||BG_AMB[sc_.bg]);
+  g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);
+  if(amb&&hd){let a=null;try{a=ambFrame(sp,sx,fh,amb)}catch(e){}if(a)g.drawImage(a,0,0,fh,fh,-48,oy,96,96);else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96)}
+  else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96);
+  if(p.hit&&frame%8<4){g.globalAlpha=.5;g.drawImage(flashFrame(sp,sx,fh),0,0,fh,fh,-48,oy,96,96);g.globalAlpha=1}
   g.restore();
 }
 function drawImageScene(g){
