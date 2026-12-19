@@ -62,3 +62,12 @@ Everything below is additive; old data keeps working (non-image scenes, 96 px si
   - NPC kit (ganger, ganger2, masked, suit, guard, thug, borg, worker, firefighter, medic, elder, cop, civilian, runner, kid): stand, down, plus punch or aim+shoot
   - stand/crutch/walk loop; aim and block are single frames; punch, kick, shoot, down play once and replay when the page's props change.
 - Portraits (`por/`): dec, keys, rina, mateo, rooster, nico, dell, abbess, sayer. Other speakers use the code-drawn face (`face` or the built-in looks), or none.
+
+
+## Art style v6 (current, Dec 18, 2026): one 320x180 pixel grid
+- Backdrops: the Blender renders cropped closer (x 64-576, y 64-352 of the 640x360 render), cut to 320x180 with a 40-color palette (no dither), then doubled to 640x360 with no smoothing, so every backdrop pixel is 2 screen pixels. Floor/feet line stays at logical y=160.
+- Characters: built in code by `tools/px/humanoid.py` (pose-driven body from round shapes, shading lit from the top-left, 4 tones per material, inner and outer outlines) and listed in `tools/px/castall.py`. Strips are 96x96 frames with the sprite at 1:1 (one sprite pixel = one logical pixel = 2 screen pixels), feet at row 90. Run `python3 tools/px/castall.py` to rebuild everything into out/spr and out/por.
+- Heights: Dec 46 px (6'6"), Sayer 44, Mateo 42, Rooster 41, Dell 40, Rina 39, Nico 38, Keys and the Abbess 37, kid 30.
+- Anims: dec stand/walk/punch/kick/block/down; keys stand/walk/aim/down; rina crutch/down; mateo, rooster, nico, dell stand/walk/aim/shoot/down; abbess, sayer stand/walk/punch/down; NPC kit (ganger, thug, borg, worker, firefighter, medic, elder, civilian, runner, kid) stand/punch/down; (ganger2, masked, suit, guard, cop) stand/aim/shoot/down.
+- Portraits: 21x21 pixel busts scaled 6x into 128x128, for dec, keys, rina, mateo, rooster, nico, dell, abbess, sayer.
+- To add someone: add a line to CAST in castall.py (height, bulk, skin, top, sleeves, pants, hair palette, style cap/bob/mohawk/ponytail/short/bald/hood, extras), rerun it, copy the files in, commit, bump the pin.
