@@ -164,7 +164,7 @@ def person(p, pose_name):
         seg(j[1], j[2], arm_r * 0.85, fm, arm_r * 0.7)
         if p.get('seams') and fm == skin:
             mid = (j[1] + j[2]) / 2
-            seg(j[1] + (j[2] - j[1]) * 0.1 + Vector((0, -arm_r * 0.95, 0)), j[1] + (j[2] - j[1]) * 0.9 + Vector((0, -arm_r * 0.8, 0)), 0.014, mat('#e8f0f8', 0.15, 0.9, emit='#7ad8ff', es=2.5))
+            seg(j[1] + (j[2] - j[1]) * 0.1 + Vector((0, -arm_r * 0.95, 0)), j[1] + (j[2] - j[1]) * 0.9 + Vector((0, -arm_r * 0.8, 0)), 0.02, mat('#e8f0f8', 0.15, 0.9, emit='#8ae4ff', es=4))
         if p.get('tattoo') and fm == skin:
             seg(j[1] + (j[2] - j[1]) * 0.2, j[1] + (j[2] - j[1]) * 0.7, arm_r * 0.88, mat(p['tattoo'], 0.6), arm_r * 0.75)
         hand_m = skin if p.get('cyberarm') != side else mat('#8a909a', 0.25, 0.9)
@@ -175,7 +175,7 @@ def person(p, pose_name):
     if item and pose_name != 'down':
         e, w = hands['r']; d = (w - e).normalized()
         if item == 'rifle':
-            seg(w - d * 0.15, w + d * 0.75, 0.025, mat('#1e1e22', 0.4, 0.6))
+            seg(w - d * 0.15, w + d * 0.75, 0.03, mat('#6a6e78', 0.25, 0.9, emit='#3a3e48', es=0.5))
             box((w.x - d.x * 0.25, -0.05, w.z - 0.04), (0.18, 0.04, 0.07), mat('#2a2018', 0.6), bevel=0.01)
         elif item == 'pistol':
             box((w.x + d.x * 0.08, -0.06, w.z + d.z * 0.08), (0.14, 0.03, 0.07), mat('#1e1e22', 0.4, 0.6), bevel=0.01)
@@ -186,18 +186,18 @@ def person(p, pose_name):
         elif item == 'smg':
             box((w.x + d.x * 0.1, -0.06, w.z + d.z * 0.1), (0.3, 0.04, 0.09), mat('#1e1e22', 0.4, 0.6), bevel=0.01)
     if item == 'rifle' and pose_name in ('stand', 'down'):
-        seg((-tw * 0.55, -td / 2 - 0.03, sh_z + 0.02 * s), (tw * 0.6, -td / 2 - 0.03, hip_z - 0.12 * s), 0.028, mat('#1e1e22', 0.4, 0.6))
+        seg((-tw * 0.55, -td / 2 - 0.03, sh_z + 0.02 * s), (tw * 0.6, -td / 2 - 0.03, hip_z - 0.12 * s), 0.034, mat('#6a6e78', 0.25, 0.9, emit='#3a3e48', es=0.5))
     if p.get('bag'):
         box((tw / 2 + 0.08 * s, -0.06, hip_z - 0.02 * s), (0.14 * s, 0.16 * s, 0.22 * s), mat(p['bag'], 0.6), bevel=0.02)
         box((tw / 2 + 0.08 * s, -0.145 * s, hip_z - 0.02 * s), (0.07 * s, 0.005, 0.02 * s), mat('#f0ece4', 0.5), bevel=0)
         box((tw / 2 + 0.08 * s, -0.145 * s, hip_z - 0.02 * s), (0.02 * s, 0.005, 0.07 * s), mat('#f0ece4', 0.5), bevel=0)
     if p.get('stetho'):
-        seg((-0.06 * s, -td / 2 - 0.01, sh_z - 0.02 * s), (0, -td / 2 - 0.01, sh_z - 0.18 * s), 0.018, mat('#d8dce2', 0.3, 0.8))
-        seg((0.06 * s, -td / 2 - 0.01, sh_z - 0.02 * s), (0, -td / 2 - 0.01, sh_z - 0.18 * s), 0.018, mat('#d8dce2', 0.3, 0.8))
+        seg((-0.06 * s, -td / 2 - 0.01, sh_z - 0.02 * s), (0, -td / 2 - 0.01, sh_z - 0.18 * s), 0.026, mat('#eef0f4', 0.3, 0.6, emit='#c8ccd4', es=0.8))
+        seg((0.06 * s, -td / 2 - 0.01, sh_z - 0.02 * s), (0, -td / 2 - 0.01, sh_z - 0.18 * s), 0.026, mat('#eef0f4', 0.3, 0.6, emit='#c8ccd4', es=0.8))
     if p.get('crutches'):
         cm = mat('#9aa0a8', 0.3, 0.8)
         for xo in (-tw / 2 - 0.12 * s, tw / 2 + 0.12 * s):
-            seg((xo, -0.02, sh_z - 0.08 * s), (xo * 1.25, -0.02, 0.0), 0.016, cm)
+            seg((xo, -0.02, sh_z - 0.08 * s), (xo * 1.25, -0.02, 0.0), 0.024, cm)
             box((xo, -0.02, sh_z - 0.08 * s), (0.12 * s, 0.04, 0.03), mat('#2a2a2e', 0.6), bevel=0.005)
     if p.get('coat'):
         box((0, 0.01, (hip_z + sh_z) / 2 - 0.08 * s), (tw * 1.12, td * 1.15, (sh_z - hip_z) + 0.3 * s), mat(p['coat'], 0.75), bevel=0.04 * s)
