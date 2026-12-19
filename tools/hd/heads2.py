@@ -1,6 +1,7 @@
 """2x heads: the 1x hand-pixelled grids run through Scale2x (rounds the stair-steps), then finished by hand per character."""
 import dec2, crew
 from rig2 import hexc, MATS
+HOME_ = ['................................', '.........KKKKKKKKKKKKKK.........', '.......KKHHHHHHHHHHHHHHKK.......', '.....KKHHHHHHHHHHHHHHHHHKKK.....', '....KHHHHHHgggggggggggggggHK....', '...KHHHHHgggggggggggggggggHHK...', '...KHHHHggGGGGGGggGGGGGGggHHK...', '...KHHHHggGGGGGGggGGGGGGggHHK...', '...KHHHHHgggggggggggggggggHHK...', '...KHHHHHHHggggggggggggggHHHK...', '...KHHHHHHHHHHHHvvvvHHHHHHHHK...', '...KHHHHHHHHHHHHvvvVHHHHHHHHK...', '...KHHHHHHHHHHHhvvVVHHhHHHHHK...', '...KHHHHHHHHHHSSSvVSSSHHHHTTK...', '...KHHHHHHHHHxSSSSSSSSSTTTTTK...', '...KHHHHHHHHvxSBBBBSSSSTBBBTK...', '...KHHHHHHHvvxSLLLLSSSSTLLLTK...', '...KHHHHHHHvxxSWepWSSSSTWepTK...', '...KHHHHHHHHxxSSSSSSSxSTTTTTK...', '...KHHHHHHHHxxSSSSSSSxTTTTTK....', '...KHHHHHHHHhxxSSSSSjjTSSSTK....', '...KHHHHHHHHHxxSSSSSSSSSSSK.....', '...KHHHHhHHHHhxxSSSMMMMSSK......', '...KHHHhhHHHHHxxSSSSmmSSSK......', '...KHHHhhKHHHHKxxSSSSSSSK.......', '....KHhK..KHHK.KKxSSSSKK........', '.....KK....KK....KccccK.........', '.................KccccK.........', '.................KssssK.........', '..................KssK..........']
 def scale2x(g):
     h, w = len(g), max(len(r) for r in g); g = [r.ljust(w, '.') for r in g]
     P = lambda y, x: g[y][x] if 0 <= y < h and 0 <= x < w else '.'
@@ -66,20 +67,20 @@ HAND = {
  ".KgkkkkggGwGGGGGGGGgGwGGGGGGGgK.",
  ".KgkkkkggGGGGGGGGGGgGGGGGGGGGgK.",
  ".KggggggggggggggggggggggggggggK.",
- ".KHHHHiHHHHxxSSSSSSSSSSSTTTTTK..",
- ".KHHHHiHHHHxxSSSSSSSSSSSSsTTK...",
- ".KHHHHiHHHHhxxSSSSSSSSSSSnsK....",
- ".KHHHiHHHHHHhxxSSSSSSSSSSSK.....",
- ".KHHHiHHhHHHHxxSSSSMMMMMSSK.....",
- ".KHHiHHhhHHHHxxxSSSSmmmSSK......",
+ ".KHHHHiHHHHHxSSSSSSSSxSTTTTTK...",
+ ".KHHHHiHHHHHxSSSSSSSSxTTTTTTK...",
+ ".KHHHHiHHHHHxxSSSSSSnnTSSSTTK...",
+ ".KHHHiHHHHHHxxSSSSSSSSSSSSTK....",
+ ".KHHHiHHhHHHHxSSSSSMMMMSSSK.....",
+ ".KHHiHHhhHHHHxxSSSSSmmSSSK......",
  ".KHHiHHhKHHHHKxxSSSSSSSSK.......",
- "..KHiHKK.KHHK.KKxSSSSSKK........",
+ "..KHiHKK.KHHK..KKSSSSSKK........",
  "..KKKK....KK...KccccccK.........",
  "...............KcccwccK.........",
  "...............KssssssK.........",
  "................KssssK..........",
  "................................",
- ], {'i': '3a3458', 'k': '14141c', 'w': 'e8fdff', 'm': '6a2a70', 'n': '6e4a56', 'M': '3a1040'}),
+ ], {'i': '3a3458', 'k': '14141c', 'w': 'e8fdff', 'm': '6a2a70', 'n': '5a3a4a', 'M': '3a1040'}),
 }
 def thin(g):
     """2 px outline -> 1 px: drop outline cells that face the outside when another outline cell backs them up."""
@@ -155,6 +156,7 @@ def nose(g1, g):
     g = flat(g, 2 * ey)
     if len(es) > 1: g = inner_nose(g, 2 * ey, 2 * es[1])
     return g
+HAND['keys_home'] = (HOME_, {'p': '10100e', 'm': '71485e', 'j': '6e4a56', 'B': '6e4a56'})
 def get(who, c):
     if c.get('headgrid'): grid, cmap = c['headgrid']
     elif c['head'] == 'dec': grid, cmap = dec2.HEAD, dict(dec2.HCOL)
