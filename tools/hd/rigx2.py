@@ -25,7 +25,7 @@ SPECS = {
  'rooster': dict(h=67, kx=.68, kr=.66, top='leather', style='jacket', sleeves=True, pants='denim', skin='skin', open_shirt='tank', belly=2.6),
  'nico':    dict(h=66, kx=.52, kr=.52, top='navy', style='tee', sleeves=None, pants='black', skin='skin_brown', extras=('stetho', 'bag')),
 }
-STAND = dict(lean=0, crouch=0, nth=-4, nsh=-2, fth=4, fsh=2, nua=-2, nfa=15, fua=6, ffa=8, far_front=False, dx=0, head=(0, 0), nfoot=0, ffoot=0)
+STAND = dict(lean=0, crouch=0, nth=-4, nsh=-2, fth=4, fsh=2, nua=-2, nfa=15, fua=6, ffa=8, far_front=False, dx=0, head=(0, 0), nfoot=0, ffoot=0, cr=0)
 INKT = {t: 1 for t in ('nua', 'nfa', 'fua', 'ffa')}
 FOLD = {
  'th': ["..-..", ".-...", "-...+", "....+", "...+.", ".....", "-....", ".-...", "..-..", "....+", ".--..", "--.+."],
@@ -61,12 +61,13 @@ TAT = {  # American-traditional sleeve, drawn along each limb: rows run shoulder
  'ffa': [".....", "..I..", ".....", ".I.I.", ".....", "...R.", ".....", "I....", ".....", ".....", ".....", "....."],
 }
 
-def frame(who, pose=None, breath=0, weapon=None):
+def frame(who, pose=None, breath=0, weapon=None, wounded=False):
     sp_ = dict(boots='boot', sleeve_mat=None, open_shirt=None, vest=None, belly=0.0, extras=(), head_dx=0, fem=0.0, bs=1.0, tank=False, tattoos=False, head=None)
     sp_.update(SPECS[who]); c = sp_
     p = dict(STAND); p.update(c.get('pose0') or {}) if not pose or not any(k in pose for k in ('nua', 'fua')) else None; p.update(pose or {})
     kx, ky, kr = c['kx'] * G, c['h'] / 72.0 * G, c['kr'] * G; kb = (kr + ky) / 2 * c['bs']
     skin, top, pants, ex, fem, belly = c['skin'], c['top'], c['pants'], c['extras'], c['fem'], c['belly']
+    if wounded: ex = tuple(ex) + ('wounded',)
     arm = (c['sleeve_mat'] or top) if c['sleeves'] else skin
     legs = c.get('legs') or pants; hand_mat = 'steel' if 'chromeskin' in ex else skin; style = c.get('style')
     upper = (c['sleeve_mat'] or top) if (c['sleeves'] or c['sleeves'] is None) else skin
@@ -131,15 +132,17 @@ def frame(who, pose=None, breath=0, weapon=None):
             elif w == 'sword':
                 sp.add(rig2.cap(J(hp, ang, -3.5 * kw), J(hp, ang, 2 * kw), 1.3 * kw, 1.3 * kw), 'wood', 1.2)
                 g = J(hp, ang, 2.4 * kw); sp.add(rig2.cap(J(g, ang + 90, 3 * kw), J(g, ang - 90, 3 * kw), 1.0 * kw, 1.0 * kw), 'gun', 1.0)
-                sp.add(rig2.cap(g, J(g, ang, 25 * kw), 1.5 * kw, .7 * kw), 'blade', 1.3)
-                weapon['_tip'] = (J(g, ang, 25 * kw), g)
+                sp.add(rig2.cap(g, J(g, ang, 22 * kw), 1.5 * kw, .7 * kw), 'blade', 1.3)
+                weapon['_tip'] = (J(g, ang, 22 * kw), g)
             elif w == 'rock':
                 sp.add(rig2.ell(*J(hp, ang, 3.5 * kw), 2.4 * kw, 2.4 * kw), 'gun', 2.0)
+            elif w == 'fly':                                      # the thrown thing, just out of the hand
+                d_ = weapon.get('d', 10) * kw; sp.add(rig2.ell(ff[0] + d_, ff[1] - d_ * .2 + (d_ / (30 * kw)) ** 2 * 5 * kw, 2.4 * kw, 2.4 * kw), 'gun', 2.0)
     # ---- back to front
     if 'slung' in ex and not weapon:
         sp.add(rig2.cap(M(33, 60), M(60, 22), 1.3, 1.1), 'black', 1.2); sp.add(rig2.cap(M(33, 60), M(38, 53), 2.2, 1.8), 'black', 1.6)
     if 'crutch' in ex and not weapon:
-        sp.add(rig2.cap(M(66, 44), (M(69, 44)[0], 90 * G), 1.0 * G, 1.0 * G), 'steel', 1.0)
+        sp.add(rig2.cap(M(66, 44), (M(69 + p['cr'], 44)[0], 90 * G), 1.0 * G, 1.0 * G), 'steel', 1.0)
     draw_weapon('back')
     far_arm(p['far_front'] != 'all', not p['far_front'])
     lw = c.get('legw', 1.0); tf = (1 + fem * c.get('thighf', .16)) * lw
@@ -205,8 +208,11 @@ def frame(who, pose=None, breath=0, weapon=None):
         sp.add(rig2.ell(nsho[0] + .4 * kx, nsho[1] - 2.0 * ky, 6.6 * kr, 4.6 * kr), 'charcoal', 3.0 * kr)
         for kp in ((nk, p['nth']), (fk, p['fth'])): sp.add(rig2.ell(kp[0][0] + 1.0 * kr, kp[0][1] + gy * 0, 3.6 * kr, 4.2 * kr), 'charcoal', 2.4 * kr)
     draw_weapon('top')
-    if 'crutch' in ex and not weapon:
-        sp.add(rig2.cap(M(36, 46), (M(31, 46)[0], 90 * G), 1.0 * G, 1.0 * G), 'steel', 1.0); sp.add(rig2.cap(M(35, 44), M(40, 47), 1.4, 1.4), 'steel', 1.2)
+    if 'wounded' in ex:                                          # field dressing on the near upper arm
+        B0 = (nsho[0] + (ne[0] - nsho[0]) * .52, nsho[1] + (ne[1] - nsho[1]) * .52); B1 = (nsho[0] + (ne[0] - nsho[0]) * .74, nsho[1] + (ne[1] - nsho[1]) * .74)
+        WB = sp.add(rig2.cap(B0, B1, 4.9 * kr, 4.6 * kr), 'bone', 2.0 * kr)
+    if 'crutch' in ex:                                            # the near crutch stays tucked under the arm even when she aims
+        sp.add(rig2.cap(M(36, 46), (M(31 + p['cr'], 46)[0], 90 * G), 1.0 * G, 1.0 * G), 'steel', 1.0); sp.add(rig2.cap(M(35, 44), M(40, 47), 1.4, 1.4), 'steel', 1.2)
     mat, tone, pid, nx = sp.down()
     img = render(mat, tone, pid, nx)
     # ---- details
@@ -353,12 +359,26 @@ def frame(who, pose=None, breath=0, weapon=None):
             for sprd in (-28, 0, 28):
                 q = J((mx, my), ang + sprd, r_ * (1 if sprd == 0 else .55)); xi, yi = int(q[0]), int(q[1])
                 if 0 <= xi < N - 1 and 0 <= yi < N - 1: img[yi:yi + 2, xi:xi + 2] = (*hexc('fff4c0' if r_ < 3 * n * G else 'ffb040'), 255)
-    if weapon and weapon.get('smear') and '_tip' in weapon:
-        tip, g = weapon['_tip']; a0 = math.degrees(math.atan2(tip[0] - g[0], tip[1] - g[1])); Lb = math.hypot(tip[0] - g[0], tip[1] - g[1])
-        for da in range(4, int(weapon['smear']), 3):
-            for rr in np.arange(Lb * .86, Lb + .5, 1.0):
+    if weapon and weapon.get('smear') and '_tip' in weapon:      # blade trail: a crescent behind the swing, drawn only on empty pixels
+        tip, g = weapon['_tip']; a0 = math.degrees(math.atan2(tip[0] - g[0], tip[1] - g[1])); Lb = math.hypot(tip[0] - g[0], tip[1] - g[1]); sm_ = float(weapon['smear'])
+        for da in np.arange(1.0, sm_, .8):
+            f_ = da / sm_
+            for rr in np.arange(Lb * (.45 + .5 * f_), Lb + .5, .6):
                 q = J(g, a0 + da, rr); xi, yi = int(q[0]), int(q[1])
-                if 0 <= xi < N and 0 <= yi < N and not img[yi, xi, 3]: img[yi, xi] = (*hexc('c8d2da' if da < 30 else '6a7684'), 255)
+                if 0 <= xi < N and 0 <= yi < N and not img[yi, xi, 3]: img[yi, xi] = (*hexc('eef4f8' if f_ < .25 else 'a8bccc' if f_ < .55 else '5c6e88'), 255 if f_ < .55 else 200)
+    if 'wounded' in ex:                                          # blood: soaked side, a drip, a spot on the dressing
+        RED = [hexc('4a0a0e'), hexc('74101a'), hexc('a01a20'), hexc('c02a28')]
+        def blot(cx_, cy_, r_, only=None, drip=0):
+            for yy_ in range(int(cy_ - r_ - 1), int(cy_ + r_ + drip + 2)):
+                for xx_ in range(int(cx_ - r_ - 1), int(cx_ + r_ + 2)):
+                    if not (0 <= xx_ < N and 0 <= yy_ < N) or not img[yy_, xx_, 3] or mat[yy_, xx_] < 0: continue
+                    if only is not None and pid[yy_, xx_] != only: continue
+                    h_ = ((xx_ * 73856093) ^ (yy_ * 19349663)) % 100 / 100.0
+                    d_ = math.hypot(xx_ - cx_, (yy_ - cy_) * .9)
+                    if d_ < r_ * (.62 + .5 * h_) or (drip and abs(xx_ - cx_ - 1) < 1.2 and cy_ < yy_ < cy_ + r_ + drip * (.6 + .4 * h_)):
+                        img[yy_, xx_, :3] = RED[int(np.clip(tone[yy_, xx_] - (1 if d_ > r_ * .5 else 0), 0, 3))]
+        bx_, by_ = M(45.5, 43.5); blot(bx_, by_, 4.4 * kr, drip=5 * kr)
+        blot((B0[0] + B1[0]) / 2 + .6 * kr, (B0[1] + B1[1]) / 2, 2.3 * kr, only=WB)
     # head: hand-pixelled at 2x (heads2.py), riding the chest
     import heads2
     grid, cmap = heads2.get(who, c)
@@ -441,7 +461,7 @@ def _wl(a, b, t):
     """weapon for an in-between: nearest key's weapon, no flash; blade angle eased"""
     w = a if t < .5 else b
     if not w: return None
-    w = {k: v for k, v in w.items() if k not in ('flash', 'pump')}
+    w = {k: v for k, v in w.items() if k not in ('flash', 'pump', 'smear')}
     if a and b and 'off' in a and 'off' in b: w['off'] = a['off'] + (b['off'] - a['off']) * t
     return w
 EIN = lambda t: t * t
@@ -453,7 +473,7 @@ def seq(keys, plan, loop_to=None):
     for i, (p, w, br) in enumerate(keys):
         nb, ease, hold = plan[i] if i < len(plan) else (0, LIN, 0)
         out.append((p, w, br))
-        for _ in range(hold): out.append((p, {k: v for k, v in w.items() if k != 'flash'} if w else None, br))
+        for _ in range(hold): out.append((p, {k: v for k, v in w.items() if k not in ('flash', 'smear')} if w else None, br))
         if i + 1 < len(ks):
             p2, w2, _ = ks[i + 1]
             for j in range(nb):
@@ -463,6 +483,18 @@ def breathe(key, n=6, amp=.5):
     p, w, _ = key
     return [(p, w, amp * (.5 - .5 * math.cos(2 * math.pi * i / n))) for i in range(n)]
 K = KEYS_
+K['sword_slash'][1][1]['smear'] = 46; K['sword_slash'][2][1]['smear'] = 64
+for _k in K['sword_slash'] + K['sword_guard']: _k[0]['dx'] = _k[0].get('dx', 0) - 9          # stand back in the frame so the blade and its trail fit
+K['throw'][2] = (K['throw'][2][0], dict(kind='fly', d=9), 0); K['throw'][3] = (K['throw'][3][0], dict(kind='fly', d=21), 0)
+HURT = dict(lean=3.5, crouch=2, head=(1, 1.5), nua=20, nfa=100, fua=2, ffa=14, nth=-6, nsh=-14, fth=8, fsh=-4)
+def limp(i, n=12):
+    ph = 2 * math.pi * i / n; w = walk(i, n)
+    w.update(lean=4.5, nua=20, nfa=100, head=(1, 1.5), nth=w['nth'] * .45, crouch=1.5 + 1.6 * max(0, math.sin(ph)), fua=w['fua'] * .5, ffa=w['ffa'] * .5 + 8)
+    w['nsh'] = w['nth'] - 12; return w
+def crwalk(i, n=10):                                             # Rina: plant both crutches, swing the leg through
+    ph = 2 * math.pi * i / n; s_, c_ = math.sin(ph), math.cos(ph)
+    return dict(lean=2 + s_, cr=8 * s_, fth=-15 * s_, fsh=-15 * s_ - 20 * max(0, c_), nth=-4 - 6 * s_, crouch=1.2 * abs(c_), dx=0)
+SPRAWL = dict(lean=0, crouch=0, nua=8, nfa=34, fua=162, ffa=176, far_front='all', nth=6, nsh=-2, fth=42, fsh=-34, ffoot=-20, head=(0, 0))
 GUARD = (dict(lean=.5, fua=30, ffa=110, nua=26, nfa=140, far_front='all', fth=10, fsh=0, nth=-10, nsh=-16, crouch=1), None, 0)
 MOVES = {
  'stand': [(dict(), None, b) for b in (0, 0, .25, .5, .75, 1, 1, 1, .75, .5, .25, 0)],
@@ -470,6 +502,8 @@ MOVES = {
  'punch': seq([GUARD] + K['punch'], [(1, EIN, 0), (1, EIN, 0), (0, LIN, 0), (1, EOUT, 1), (1, EOUT, 0)], loop_to=GUARD),
  'kick': seq([GUARD] + K['kick'], [(1, EIN, 0), (1, EIN, 0), (0, LIN, 0), (1, EOUT, 1), (1, EOUT, 0)], loop_to=GUARD),
  'block': K['block'], 'hit': K['hit'],
+ 'hurt': [(HURT, None, 1.0 * (.5 - .5 * math.cos(2 * math.pi * i / 8))) for i in range(8)],
+ 'limp': [(limp(i), None, 0) for i in range(12)],
  'pistol_aim': breathe(K['pistol_aim'][0]),
  'pistol_shoot': seq(K['pistol_shoot'], [(0, LIN, 0), (1, EOUT, 0), (1, EOUT, 0)], loop_to=K['pistol_aim'][0]) + [K['pistol_aim'][0]],
  'rifle_aim': breathe(K['rifle_aim'][0]),
@@ -480,19 +514,32 @@ MOVES = {
  'sword_slash': seq([K['sword_guard'][0]] + K['sword_slash'], [(1, EIN, 0), (1, EIN, 1), (0, LIN, 0), (2, EOUT, 1), (1, EOUT, 0)], loop_to=K['sword_guard'][0]),
  'throw': seq(K['throw'], [(2, EIN, 1), (0, LIN, 0), (1, EOUT, 0), (2, EOUT, 0)], loop_to=(P(lean=1, far_front='all'), None, 0)),
 }
+WOUNDED = ('hurt', 'limp')
+def skip(who, move):
+    ex = SPECS[who].get('extras', ())
+    return 'crutch' in ex and move in ('kick', 'limp')
 def build(who, move):
-    out = []
-    for (pose, wpn, br) in MOVES[move]:
-        out.append(frame(who, pose, breath=br, weapon=dict(wpn) if wpn else None))
-    return out
+    seq_ = MOVES[move]
+    if move == 'walk' and 'crutch' in SPECS[who].get('extras', ()): seq_ = [(crwalk(i), None, 0) for i in range(10)]
+    return [frame(who, pose, breath=br, weapon=dict(wpn) if wpn else None, wounded=move in WOUNDED) for (pose, wpn, br) in seq_]
 def down(who):
-    st = frame(who); r = np.rot90(st, 1); ys, xs = np.where(r[..., 3] > 0); r = np.roll(r, 91 * G - ys.max(), axis=0)
-    return [frame(who, MOVES['hit'][0][0]), r]
+    """hit, topple backwards in three steps, land flat on the back with a small bounce"""
+    hit = MOVES['hit'][0][0]; out = [frame(who, hit)]
+    def tilt(pose, ang, lift=0):
+        st = frame(who, pose); big = Image.new('RGBA', (3 * N, 2 * N), (0, 0, 0, 0)); big.paste(Image.fromarray(st, 'RGBA'), (N, N // 2))
+        r = np.array(big.rotate(ang, resample=Image.NEAREST, center=(N + N // 2, N // 2 + 91 * G - 1)))
+        ys, xs = np.where(r[..., 3] > 0); cxb = (xs.min() + xs.max()) / 2; f_ = min(1.0, ang / 90.0)
+        cx_ = (N + N // 2) * (1 - f_) + cxb * f_; x0 = int(round(cx_ - N / 2)); y1 = ys.max() + 1 + lift; y0 = y1 - (91 * G)
+        o = np.zeros((N, N, 4), np.uint8); src = r[max(y0, 0):y0 + N, x0:x0 + N]; o[:src.shape[0], :src.shape[1]] = src
+        return o
+    for t_, ang in ((.35, 24), (.7, 52), (1.0, 78)): out.append(tilt(_lerp(hit, SPRAWL, t_), ang))
+    out += [tilt(SPRAWL, 90, lift=2 * G // 2), tilt(SPRAWL, 90), tilt(SPRAWL, 90)]
+    return out
 if __name__ == '__main__':
     import sys, time
     t0 = time.time(); who = sys.argv[1]
     for mv in MOVES:
-        if who == 'rina' and mv in ('walk', 'kick'): continue
+        if skip(who, mv): continue
         fr = build(who, mv); Image.fromarray(np.concatenate(fr, axis=1), 'RGBA').save(f'out2/{who}_{mv}.png')
     Image.fromarray(np.concatenate(down(who), axis=1), 'RGBA').save(f'out2/{who}_down.png')
     print(who, round(time.time() - t0, 1))

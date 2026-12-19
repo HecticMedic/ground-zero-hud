@@ -77,7 +77,8 @@ class Scene:
             off = bw // 2 if row % 2 else 0
             for x in range(x0 - bw + off, x1, bw):
                 c = tones[r.integers(0, len(tones))] * r.uniform(.9, 1.08)
-                self.alb[y:min(y + 2, y1), max(x, x0):min(x + bw - 1, x1)] = c
+                xa, xb = max(x, x0), min(x + bw - 1, x1)
+                if xb > xa: self.alb[y:min(y + 2, y1), xa:xb] = c
             if y + 2 < y1: self.alb[y + 2, x0:x1] = mortar
             for x in range(x0 - bw + off + bw - 1, x1, bw):
                 if x0 <= x < x1: self.alb[y:min(y + 2, y1), x] = mortar

@@ -20,6 +20,8 @@ T = {
  'hood':  ["....KKKKKKKK....", "..KKOOOOOOOoKK..", ".KOOOOOOOOOooK..", ".KOOOOKKKKKOooK.", ".KOOOKsSBBSBBKK.", ".KOOKssWeSTeTK..", ".KOOKsxSSSSxTK..", ".KOOOKxSSSSSK...", ".KOOOOKsSMMSK...", "..KOOOOKKKKK....", "...KKKK........."],
  'pony': crew.HEADS['rina'][0], 'mohawk': crew.HEADS['rooster'][0],
 }
+T['firehelm'] = ["....KKKKKKK.....", "..KKAAAAAAaKK...", ".KAAAAAAAAaaaK..", "KKAAAAAAAAAaaKK.", "KaaaaaaaaaaaaaaK", ".KKKxSBBSTBBKKK.", ".KxxxsSWeSTeTTK.", ".KxxxxSSSSSxTTK.", ".KKxxSSSSSSSSK..", "..KKxsSSSMMSK...", "....KxssSSSK....", ".....KKssK......"]
+assert all(len(r) == 16 for r in T['firehelm'])
 T['buzz'] = [r.replace('H', 'z').replace('h', 'Z') for r in T['short']]
 SK = "sxST"
 def head(a):
@@ -46,7 +48,7 @@ def head(a):
     cmap = dict(crew.BASE); cmap.update(sm)
     cmap.update({'H': hr[1], 'h': hr[3], 'z': tuple((p + q) // 2 for p, q in zip(sm['s'], hr[2])), 'Z': tuple((p + q) // 2 for p, q in zip(sm['S'], hr[3])),
                  'R': hr[2], 'r': hr[4], 'b': MATS['beard' if a['hairmat'] == 'hair' else a['hairmat']][1], 'e': hexc(a.get('eye', '2a1c14')),
-                 'A': MATS['armor'][2], 'a': MATS['armor'][3], 'V': hexc(a.get('visor', '4fe8f0')), 'v': hexc('ffffff'),
+                 'A': MATS[a.get('helmmat', 'armor')][2], 'a': MATS[a.get('helmmat', 'armor')][3], 'V': hexc(a.get('visor', '4fe8f0')), 'v': hexc('ffffff'),
                  'O': MATS[a.get('hoodmat', 'cardigan')][2], 'o': MATS[a.get('hoodmat', 'cardigan')][3], 'm': hexc(a.get('maskcol', '962428')), 'n': MATS['bone'][3]})
     if a['skin'] == 'steel': cmap['e'] = hexc('ff3030'); cmap['W'] = hexc('ff8a60')
     return ["".join(r) for r in g], cmap
@@ -118,6 +120,21 @@ NAMED = {
  'dell':  dict(h=66, kx=.72, kr=.68, skin='skin', hair='buzz', hairmat='hair_gray', top='tank', style='tee', sleeves=None, pants='black', belly=2.2, extras=('apron', 'chromehand'),
                eye='4a5a6a', old=True, rx=13.5, chin=40.5, jaw=3, mouth=8, nose=6, brow_h=2, neck=2, bg=(70, 50, 40), beard=False),
 }
+NAMED.update({
+ # the rest of the cast (looks from the campaign notes; Brandauer's is a GM invention, nothing was on record)
+ 'sayer':  dict(h=75, kx=.92, kr=.90, skin='skin', hair='short', hairmat='hair_blond', top='turnout', style='jacket', pants='turnout', boots='black', eye='4a6a8a', jaw=3, rx=13.5),
+ 'lowell': dict(h=76, kx=.94, kr=.92, skin='skin_pale', hair='bald', hairmat='hair', top='graysuit', style='suitcoat', open_shirt='white', pants='graysuit', boots='black', extras=('tie',), eye='5a6a7a', jaw=3, rx=13.5),
+ 'oscar':  dict(h=74, kx=.70, kr=.68, skin='skin', hair='short', hairmat='hair_brown', beard=True, top='charcoal', style='suitcoat', open_shirt='white', pants='charcoal', boots='oxblood', extras=('tie',), eye='3a2416'),
+ 'brandauer': dict(h=71, kx=.66, kr=.64, skin='skin_pale', hair='short', hairmat='hair_gray', top='coat', style='suitcoat', open_shirt='graysuit', pants='charcoal', boots='black', eye='4a5a6a', old=True),
+ 'iyer':   dict(h=64, kx=.50, kr=.50, skin='skin_tan', hair='long', hairmat='hair', top='charcoal', style='suitcoat', open_shirt='white', pants='charcoal', boots='black', fem=.8, eye='b8c0cc'),
+ 'kid':    dict(h=50, kx=.42, kr=.42, skin='skin_brown', hair='short', hairmat='hair', top='purple', style='hoodie', pants='denim', boots='black', eye='2a1c14'),
+ 'firefighter': dict(h=70, kx=.74, kr=.72, skin='skin', hair='firehelm', hairmat='hair', helmmat='charcoal', top='turnout', style='jacket', pants='turnout', boots='black', eye='3a2416'),
+ 'medic':  dict(h=67, kx=.54, kr=.54, skin='skin_tan', hair='pony', hairmat='hair_brown', top='white', style='tee', sleeves=None, pants='navy', boots='black', fem=.6, extras=('bag',), eye='3a2416'),
+ 'worker': dict(h=69, kx=.68, kr=.66, skin='skin_tan', hair='firehelm', hairmat='hair', helmmat='hivis', top='denim', style='jacket', vest='hivis', pants='pants', belly=1.2, beard=True, eye='2a1c14'),
+ 'civilian': dict(h=66, kx=.54, kr=.54, skin='skin_pale', hair='long', hairmat='hair_brown', top='cardigan', style='jacket', pants='denim', fem=.6, eye='3f7a4c'),
+ 'elder':  dict(h=62, kx=.54, kr=.54, skin='skin_brown', hair='bald', hairmat='hair_gray', beard=True, old=True, top='cardigan', style='jacket', pants='charcoal', extras=('cane',), eye='2a1c14'),
+ 'runner': dict(h=64, kx=.50, kr=.50, skin='skin', hair='short', hairmat='hair_violet', top='redj', style='jacket', pants='black', boots='black', eye='4a6a8a'),
+})
 def roll(kind, seed):
     r = random.Random(f'{kind}{seed}')
     skin = r.choice(['skin', 'skin_pale', 'skin_tan', 'skin_brown', 'skin_dark'])
@@ -147,11 +164,12 @@ WPOSE = {'pistol': ('pistol_aim', 0), 'rifle': ('rifle_aim', 0), 'shotgun': ('sh
 
 def build_all(n):
     for mv in rigx.MOVES:
+        if rigx.skip(n, mv): continue
         fr = rigx.build(n, mv); Image.fromarray(np.concatenate(fr, axis=1), 'RGBA').save(f'{OUT_}/{n}_{mv}.png')
     Image.fromarray(np.concatenate(rigx.down(n), axis=1), 'RGBA').save(f'{OUT_}/{n}_down.png')
 if __name__ == '__main__':
     import sys; FULL = len(sys.argv) > 1
-    people = [('agnes', NAMED['agnes']), ('dell', NAMED['dell'])]
+    people = list(NAMED.items())
     for kind in ('ganger', 'soldier', 'suit', 'borg', 'saint'):
         for sd in (1, 2, 3): people.append((f'{kind}{sd}', roll(kind, sd)))
     cellw, cellh = 96 + 68, 92

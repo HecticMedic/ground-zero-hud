@@ -103,3 +103,12 @@ The new direction (dark, detailed pixel art; Aiden's references were Blasphemous
 - **Backdrop per page.** A page may carry `bg:"kitchen"` (and optionally `amb`) to switch the backdrop from that page on, the same way page `props` work.
 - **Sound button** moved from the top-right corner to the Back / Next row, because the chat app puts its own button over that corner.
 - **Portraits** (`por/`) are now cut straight from the double-size sprites (`tools/hd/por2.py`), so the face in the text box matches the figure on screen: every v9 character has one (`por:"ganger1"` etc.; `keys_home` too).
+
+### v9.2 (Dec 19, 2026): everyone in the new look, injuries, real knockdowns
+- **Cast, all v9 now (36 characters):** dec, keys, keys_home, rina, mateo, rooster, nico, agnes (= `abbess`, same person), dell, sayer, lowell (Iyer's big man), oscar (Suit Shoes), brandauer, iyer, kid, firefighter, medic, worker, civilian, elder, runner, and the rolled ganger1-3, soldier1-3, suit1-3, borg1-3, saint1-3. Old kit names ganger, masked, suit, guard, thug, borg, cop still work. Brandauer's look (gray hair, long dark coat) is invented; nothing was on record.
+- **Injured versions:** `NAME_hurt` (standing wounded: hunched, hand pressed to a bleeding side, dressing on the arm; loops) and `NAME_limp` (wounded walk; loops). Rina has `hurt` but no `limp`.
+- **Knockdown:** `NAME_down` is now 7 frames: hit, topple backwards in three steps, land flat with a small bounce. Plays once and holds.
+- **Rina:** `rina_walk` is a crutch walk (10 frames); she keeps one crutch tucked under her arm while aiming or shooting.
+- **Effects:** `sword_slash` leaves a blade trail on the two fast frames; `throw` shows the object leaving the hand.
+- **Backdrops, all v9 now:** station, kitchen, bay, alley, street, roof, okoro, kess, dell (= `counter`), docks, agnes, pumphouse, terminal, market, achebe; plus `_day`, `_rain`, `_fire` for bay, alley and street (`_fire` is fire-lit; add fire props for flames, and `weather:"rain"` for falling rain).
+- Sources: `tools/hd/bg_more.py` (new places), `gen.py` (NAMED), `rigx2.py` (moves), `sync_repo.py` (copies renders into the repo under every name).

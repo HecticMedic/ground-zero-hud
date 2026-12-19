@@ -268,12 +268,13 @@ const failed=i=>!!(i&&(i._err||(i.complete&&!i.naturalWidth)));
 const W2=320,H2=180;let parts2=[],drops2=[];
 let T0=performance.now(); /* animation clock: restarts on render and on every page change */
 
-const LOOP_POSES={stand:1,crutch:1,idle:1,walk:1,aim:1,guard:1};
+const LOOP_POSES={stand:1,crutch:1,idle:1,walk:1,aim:1,guard:1,hurt:1,limp:1};
 const DEF_FPS={stand:3,crutch:3,idle:3,walk:8};
 /* v9 (192 px strips with in-betweens): faster playback so the extra frames read as smooth motion */
-const HD_FPS={stand:6,crutch:6,idle:6,walk:12,aim:5,guard:5};
+const HD_FPS={stand:6,crutch:6,idle:6,walk:12,aim:5,guard:5,hurt:5,limp:9};
 /* v9: sprites are tinted by the room's light so they sit in the backdrop. scene.amb overrides; amb:false turns it off */
-const BG_AMB={station:'#a6a6d6',docks:'#b0b0de',kitchen:'#ecdfd8',okoro:'#e6d6cc',dell:'#e6d6cc',agnes:'#e2d8d0'};
+const BG_AMB={station:'#a6a6d6',docks:'#b0b0de',kitchen:'#ecdfd8',okoro:'#e6d6cc',dell:'#e6d6cc',counter:'#e6d6cc',agnes:'#e2d8d0',bay:'#dccfc6',alley:'#a2a2d0',street:'#a8a8d4',roof:'#a4a4d6',kess:'#dde6ea',pumphouse:'#cdc4bb',terminal:'#d8d3c8',market:'#dad0c8',achebe:'#dbe8f0'};
+function ambOf(bg){bg=String(bg||'');if(BG_AMB[bg])return BG_AMB[bg];const b=bg.replace(/_(day|rain|fire)$/,'');if(!BG_AMB[b])return null;return /_day$/.test(bg)?null:/_fire$/.test(bg)?'#e8b494':BG_AMB[b]}
 function poseOf(name){const k=String(name||'').lastIndexOf('_');return k<0?'':name.slice(k+1)}
 function animFrame(p,pose,n,t,hd){
   if(p.frame!=null&&!isNaN(+p.frame))return Math.max(0,Math.min(n-1,+p.frame|0));
@@ -304,7 +305,7 @@ function ambFrame(sp,sx,fh,c){
   x.globalCompositeOperation='source-over';
   return t;
 }
-const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer','agnes','keys_home'];
+const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer','agnes','keys_home','lowell','oscar','brandauer','iyer','kid'];
 function drawSprite(g,p,feet){
   const now=performance.now(),base=img('spr/'+p.s+'.png');
   let sp=base,pose=poseOf(p.s),x=p.x,moving=false,walk=null,t0=Math.max(T0,base._lt||0);
@@ -324,7 +325,7 @@ function drawSprite(g,p,feet){
   const hd=fh>100,oy=hd?-90.5:-90;
   const fi=animFrame(p,pose,n,Math.max(0,now-t0),hd),k=p.sc||1,fy=Math.round(feet+(p.z||0));x=Math.round(x);
   {const rw=Math.round((String(p.s).endsWith('_down')?26:12)*k);g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(x-rw+2,fy-1,rw*2-4,1);g.fillRect(x-rw,fy,rw*2,1);g.fillRect(x-rw+2,fy+1,rw*2-4,1);g.globalAlpha=1;}
-  let src=sp,sx=fi*fh;const sc_=S.scene||{},amb=sc_.amb===false?null:(S.amb||sc_.amb||BG_AMB[S.bg||sc_.bg]);
+  let src=sp,sx=fi*fh;const sc_=S.scene||{},amb=sc_.amb===false?null:(S.amb||sc_.amb||ambOf(S.bg||sc_.bg));
   g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);
   if(amb&&hd){let a=null;try{a=ambFrame(sp,sx,fh,amb)}catch(e){}if(a)g.drawImage(a,0,0,fh,fh,-48,oy,96,96);else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96)}
   else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96);
@@ -639,5 +640,5 @@ function render(el,data){
   ambApply();
   if(RM){for(let i=0;i<30;i++)drawScene()}else{let lt=0;const loop=ts=>{if(myGen!==GEN)return;if(!lt||ts-lt>=62){lt=ts||1;frame++;try{drawScene()}catch(e){}}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
-window.GZ={render,version:'9.1',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
+window.GZ={render,version:'9.2',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
 })();
