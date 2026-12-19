@@ -17,9 +17,9 @@ def rot(pts, o, ang, k=1.0):
     return [(o[0] + (x * c - y * s_) * k, o[1] + (x * s_ + y * c) * k) for x, y in pts]
 
 SPECS = {
- 'dec':     dict(h=77, kx=1.07, kr=1.07, top='tank', tank=True, sleeves=False, pants='pants', skin='skin', tattoos=True, head='dec'),
- 'keys_home': dict(h=61, kx=.62, kr=.56, top='hoodie', style='hoodie', sleeves=True, pants='black', legs='skin_pale', belt='hoodie', skin='skin_pale', boots='black', bs=1.05, fem=1.5, pose0=dict(nua=-10, nfa=8, fua=14, ffa=2), extras=('shorts',), head_dx=1, head='keys_up'),
- 'keys':    dict(h=61, kx=.60, kr=.56, top='suit', sleeves=True, pants='suit', skin='skin_pale', boots='black', bs=1.1, fem=1.7, belt='suit', pose0=dict(nua=-14, nfa=6, fua=16, ffa=0), extras=('deck', 'suitlines'), head_dx=1),
+ 'dec':     dict(legshape=.45, h=77, kx=1.07, kr=1.07, top='tank', tank=True, sleeves=False, pants='pants', skin='skin', tattoos=True, head='dec'),
+ 'keys_home': dict(legx=1.12, legshape=1.25, h=61, kx=.62, kr=.56, top='hoodie', style='hoodie', sleeves=True, pants='black', legs='skin_pale', belt='hoodie', skin='skin_pale', boots='black', bs=1.05, fem=1.5, pose0=dict(nua=-10, nfa=8, fua=14, ffa=2), extras=('shorts',), head_dx=1, head='keys_up'),
+ 'keys':    dict(legx=1.12, legshape=1.25, h=61, kx=.60, kr=.56, top='suit', sleeves=True, pants='suit', skin='skin_pale', boots='black', bs=1.1, fem=1.7, belt='suit', pose0=dict(nua=-14, nfa=6, fua=16, ffa=0), extras=('deck', 'suitlines'), head_dx=1),
  'rina':    dict(h=62, kx=.48, kr=.52, top='navy', sleeves=None, pants='pants', skin='skin', vest='ratvest', style='tee', fem=0, extras=('crutch', 'stump')),
  'mateo':   dict(h=69, kx=.60, kr=.60, top='tanj', style='jacket', sleeves=True, pants='black', skin='skin_tan', vest='vest', extras=('slung',)),
  'rooster': dict(h=67, kx=.68, kr=.66, top='leather', style='jacket', sleeves=True, pants='denim', skin='skin', open_shirt='tank', belly=2.6),
@@ -75,7 +75,7 @@ def frame(who, pose=None, breath=0, weapon=None):
     # skeleton in screen space
     hipy = 57 + cr
     nh, fh = Q((44.0 + dx, hipy)), Q((54.2 + dx, hipy))
-    Lt, Ls = 14.5 * ky, 12.5 * ky
+    legx = c.get('legx', 1.0); Lt, Ls = 14.5 * ky * legx, 12.5 * ky * legx
     nk, fk = J(nh, p['nth'], Lt), J(fh, p['fth'], Lt)
     na, fa = J(nk, p['nsh'], Ls), J(fk, p['fsh'], Ls)
     stump = 'stump' in ex
@@ -144,10 +144,17 @@ def frame(who, pose=None, breath=0, weapon=None):
     far_arm(p['far_front'] != 'all', not p['far_front'])
     tf = 1 + fem * .16
     fl_ts = -1 if abs(p['fth']) < 40 else 0
-    FLg = limb(fh, fk, 6.2 * tf, 5.0, legs, 5.2, tag='fth', ts=fl_ts); limb(fk, fa, 4.9, 4.4, legs, 4.4, pid=FLg, tag='fsh', ts=fl_ts); boot(fa, p['fsh'], p['ffoot'], FLg)
-    NLg = limb(nh, nk, 6.4 * tf, 5.2, legs, 5.4, tag='nth')
+    ls = c.get('legshape', 1.0)                                  # 0 = straight tubes (baggy), 1 = shaped: tapered thigh, calf, slim ankle
+    def calf(k_, a_, pid, ts=0):
+        dx_, dy_ = a_[0] - k_[0], a_[1] - k_[1]; n_ = max((dx_ * dx_ + dy_ * dy_) ** .5, 1e-6); bx, by = -dy_ / n_, dx_ / n_
+        if by < -.5: bx, by = -bx, -by
+        o = 1.1 * ls * kr; P1 = (k_[0] + dx_ * .16 + bx * o, k_[1] + dy_ * .16 + by * o); P2 = (k_[0] + dx_ * .5 + bx * o * .8, k_[1] + dy_ * .5 + by * o * .8)
+        if ls > .2: sp.add(rig2.cap(P1, P2, (4.6 + .25 * ls) * kr, 4.0 * kr), legs, 4.4 * kr, pid=pid, tone_shift=ts)
+    kn = 5.2 - .75 * ls; an = kn - .95 * ls
+    FLg = limb(fh, fk, (6.2 + .2 * ls) * tf, kn - .2, legs, 5.2, tag='fth', ts=fl_ts); limb(fk, fa, kn - .3, an - .1, legs, 4.4, pid=FLg, tag='fsh', ts=fl_ts); calf(fk, fa, FLg, fl_ts); boot(fa, p['fsh'], p['ffoot'], FLg)
+    NLg = limb(nh, nk, (6.4 + .2 * ls) * tf, kn, legs, 5.4, tag='nth')
     if stump: sp.add(rig2.cap(nk, J(nk, p['nsh'], 3 * ky), 5.0 * kr, 4.2 * kr), legs, 3.0 * kr, pid=NLg)
-    else: limb(nk, na, 5.1, 4.5, legs, 4.5, pid=NLg, tag='nsh'); boot(na, p['nsh'], p['nfoot'], NLg)
+    else: limb(nk, na, kn - .1, an, legs, 4.5, pid=NLg, tag='nsh'); calf(nk, na, NLg); boot(na, p['nsh'], p['nfoot'], NLg)
     w_in, h_out = fem * 3.4, fem * 2.6
     sp.add(mp([(39.4 - h_out, 49.5), (59.4 + h_out, 49.5), (60.8 + h_out, 56), (57.0, 60.5), (49.4, 58.0), (44, 60.5), (37.6 - h_out, 57)]), pants, 6.0 * kr)
     tpts = [(44.4, 30.2), (40.4 + fem, 31), (37.4 + fem * 1.5, 34), (37.2 + fem * 1.5, 40), (38.6 + w_in, 46), (39.6 - h_out * .3, 51.5),
