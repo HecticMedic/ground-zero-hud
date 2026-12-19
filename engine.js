@@ -260,19 +260,20 @@ function drawImageScene(g){
   const ps=sc.props||[];
   ps.filter(p=>p.t==='glow').forEach(p=>{const r=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r||30);r.addColorStop(0,p.c||'rgba(255,200,120,.35)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(p.x-(p.r||30),p.y-(p.r||30),(p.r||30)*2,(p.r||30)*2)});
   const sprites=ps.filter(p=>p.t==='p').sort((a,b)=>(a.z||0)-(b.z||0));
-  sprites.forEach(p=>{const sp=img('spr/'+p.s+'.png');const fy=feet+(p.z||0);
-    g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(p.x,fy,p.s.endsWith('_down')?30:14,3,0,0,7);g.fill();g.globalAlpha=1;
+  sprites.forEach(p=>{const sp=img('spr/'+p.s+'.png');const fy=feet+(p.z||0),k=p.sc||1;
     if(!(sp.complete&&sp.naturalWidth))return;
-    g.save();g.translate(p.x,fy-90);if(p.flip){g.scale(-1,1)}g.drawImage(sp,-48,0);g.restore();
-    if(p.hit&&frame%8<4){g.globalAlpha=.5;g.fillStyle='#fff';g.fillRect(p.x-12,fy-60,24,60);g.globalAlpha=1}});
+    g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(p.x,fy,(p.s.endsWith('_down')?30:14)*k,3,0,0,7);g.fill();g.globalAlpha=1;
+    let src=sp;
+    if(p.hit&&frame%8<4){const t=document.createElement('canvas');t.width=96;t.height=96;const c=t.getContext('2d');c.drawImage(sp,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,255,255,.75)';c.fillRect(0,0,96,96);src=t}
+    g.save();g.translate(p.x,fy);g.scale(p.flip?-k:k,k);g.drawImage(src,-48,-90);g.restore()});
   ps.filter(p=>p.t==='fire').forEach(p=>{const w=p.w||10,by=p.y||feet;const cs=['#fff2a0','#f8c040','#f07a2a','#c02818'];for(let i=0;i<w;i++){const h=4+Math.floor(Math.random()*(10+w/2));for(let j=0;j<h;j++){g.fillStyle=cs[Math.min(3,Math.floor(j/h*4+Math.random()*.5))];g.fillRect(p.x+i,by-j-1,1,1)}}});
   ps.filter(p=>p.t==='smoke').forEach(p=>{if(Math.random()<.7)parts2.push({x:p.x+Math.random()*(p.w||20),y:p.y||feet-40,r:2+Math.random()*3,a:.5,vx:.2+Math.random()*.3})});
   parts2.forEach(q=>{q.y-=.5;q.x+=q.vx;q.r+=.08;q.a-=.006});parts2=parts2.filter(q=>q.a>0).slice(-180);
   parts2.forEach(q=>{g.globalAlpha=q.a;g.fillStyle='#7a7084';g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()});g.globalAlpha=1;
-  ps.filter(p=>p.t==='flash').forEach(p=>{if(frame%6<3){g.fillStyle='#fff6c0';g.fillRect(p.x-2,p.y-2,4,4);g.fillStyle='rgba(255,220,120,.5)';g.fillRect(p.x-6,p.y-1,12,2);g.fillRect(p.x-1,p.y-6,2,12);g.globalAlpha=.15;g.fillStyle='#ffd070';g.beginPath();g.arc(p.x,p.y,26,0,7);g.fill();g.globalAlpha=1}});
-  ps.filter(p=>p.t==='hit').forEach(p=>{if(frame%8<5){g.fillStyle='#ff5a3a';[[0,0],[-3,-2],[3,-3],[-2,3],[4,1],[1,-5]].forEach(([a,b])=>g.fillRect(p.x+a,p.y+b,2,2))}});
+  ps.filter(p=>p.t==='flash').forEach(p=>{if(frame%6<3){g.fillStyle='#fff6c0';g.fillRect(p.x-3,p.y-3,6,6);g.fillStyle='rgba(255,220,120,.7)';g.fillRect(p.x-10,p.y-1,20,3);g.fillRect(p.x-1,p.y-10,3,20);g.globalAlpha=.22;g.fillStyle='#ffd070';g.beginPath();g.arc(p.x,p.y,34,0,7);g.fill();g.globalAlpha=1}});
+  ps.filter(p=>p.t==='hit').forEach(p=>{if(frame%8<5){g.fillStyle='#ff5a3a';[[0,0],[-5,-3],[5,-4],[-3,5],[6,2],[1,-7],[-6,1]].forEach(([a,b])=>g.fillRect(p.x+a,p.y+b,3,3))}});
   ps.filter(p=>p.t==='light').forEach(p=>{if(!p.blink||frame%(p.blink)<p.blink/2){g.globalAlpha=p.a||.25;g.fillStyle=p.c||'#ff3030';g.fillRect(0,0,W2,H2);g.globalAlpha=1}});
-  if(sc.weather==='rain'){if(!drops2.length)for(let i=0;i<110;i++)drops2.push([Math.random()*W2,Math.random()*H2,3+Math.random()*3]);g.fillStyle='#9ab0d8';g.globalAlpha=.45;drops2.forEach(d=>{d[1]+=d[2];d[0]-=.8;if(d[1]>H2){d[1]=-6;d[0]=Math.random()*(W2+30)}g.fillRect(d[0]|0,d[1]|0,1,4)});g.globalAlpha=1}
+  if(sc.weather==='rain'){if(!drops2.length)for(let i=0;i<110;i++)drops2.push([Math.random()*W2,Math.random()*H2,3+Math.random()*3]);g.fillStyle='#b4c8ec';g.globalAlpha=.55;drops2.forEach(d=>{d[1]+=d[2];d[0]-=.8;if(d[1]>H2){d[1]=-6;d[0]=Math.random()*(W2+30)}g.fillRect(d[0]|0,d[1]|0,1,6)});g.globalAlpha=1}
   if(sc.tint){g.globalAlpha=sc.tint[1]||.15;g.fillStyle=sc.tint[0];g.fillRect(0,0,W2,H2);g.globalAlpha=1}
 }
 
@@ -389,5 +390,5 @@ function render(el,data){
   buildWorld(S.scene);
   if(RM){for(let i=0;i<30;i++)drawScene()}else{const loop=()=>{frame++;drawScene();setTimeout(()=>requestAnimationFrame(loop),83)};loop()}
 }
-window.GZ={render,version:'4'};
+window.GZ={render,version:'4.1'};
 })();
