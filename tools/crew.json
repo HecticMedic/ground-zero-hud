@@ -1,7 +1,7 @@
 {
  "dec": {
-  "height": 2.42,
-  "bulk": 1.75,
+  "height": 1.98,
+  "bulk": 1.65,
   "skin": "#c8936a",
   "top": "#8a8e98",
   "pants": "#4a5232",
@@ -20,7 +20,7 @@
   ]
  },
  "keys": {
-  "height": 1.55,
+  "height": 1.6,
   "bulk": 0.85,
   "skin": "#ecc8a8",
   "top": "#3d2a4a",
