@@ -71,7 +71,7 @@ class Canvas:
         edge=(sh(A,1,0)|sh(A,-1,0)|sh(A,0,1)|sh(A,0,-1))&~A
         out=img.copy()
         for y,x in zip(*np.nonzero(edge)):
-            for dx,dy,f in ((1,0,0.4),(0,1,0.4),(-1,0,0.28),(0,-1,0.28)):
+            for dx,dy,f in ((1,0,0.2),(0,1,0.2),(-1,0,0.12),(0,-1,0.12)):
                 X_,Y_=x+dx,y+dy
                 if 0<=X_<W and 0<=Y_<H and A[Y_,X_]:
                     out[y,x,:3]=(img[Y_,X_,:3]*f+OUT*(1-f)).astype(np.uint8); out[y,x,3]=255; break
@@ -140,7 +140,8 @@ def arm_parts(sd):
     f=lambda p:f0(_k(p)); fv=lambda v:fv0(_kv(v))
     up=Seg(f(UP_O),fv(UP_V),SK,_kd(up_det(sd)))
     fo=Seg(f(FO_O),fv(FO_V),SK,_kd(fore_det_L() if sd<0 else fore_det_R()))
-    fi=Seg(f0(_k(FI_O)),fv0(_kv(FI_V)),SK,_kd(FIST_D if sd<0 else mird(FIST_D)))
+    FK=1.16; fo_=[(FIST_C[0]+(x-FIST_C[0])*FK,FIST_C[1]+(y-FIST_C[1])*FK) for x,y in FI_O]
+    fi=Seg(f0(_k(fo_)),fv0(_kv([(FIST_C[0],FIST_C[1],4.6*FK,4.0*FK)])),SK,_kd(FIST_D if sd<0 else mird(FIST_D)))
     return up,fo,fi
 def P(pt,sd): return pt if sd<0 else (96-pt[0],pt[1])
 # torso group (absolute coords, drawn with pivot (0,0) and offset)
@@ -218,6 +219,30 @@ def pose(p):
         elif o=='armL': arms((-1,))
         elif o=='armR': arms((1,))
         elif o=='head': head()
+    for sm in p.get('smear',()):
+        kind,sd,frm=sm
+        pts=[]
+        for i in range(9):
+            t=i/8.0
+            if kind=='arm':
+                a0,e0=frm; a1,e1=p['arms'][sd][:2]; a=a0+(a1-a0)*t; e=e0+(e1-e0)*t
+                sh_=P(SH_L,sd); sh_=(sh_[0]+p.get('LEAN',0),sh_[1]+p.get('BOB',0)); ud=-sd*a
+                ev=(P(EL_L,sd)[0]-P(SH_L,sd)[0],P(EL_L,sd)[1]-P(SH_L,sd)[1]); ew=rot(ev,ud); el=(sh_[0]+ew[0],sh_[1]+ew[1])
+                fc=(FIST_C[0]*ARMK*(-1 if sd>0 else 1),FIST_C[1]); fw=rot(fc,ud+sd*e); pts.append((el[0]+fw[0],el[1]+fw[1],t))
+            else:
+                a0,k0=frm; a1,k1=p['legs'][sd][:2]; a=a0+(a1-a0)*t; k=k0+(k1-k0)*t
+                hp=P(HIP_L,sd); td=-sd*a; kv=(P(KN_L,sd)[0]-P(HIP_L,sd)[0],P(KN_L,sd)[1]-P(HIP_L,sd)[1]); kw=rot(kv,td)
+                kn=(hp[0]+kw[0],hp[1]+kw[1]); sdg=td+sd*k; fv=rot((0,13.5),sdg); pts.append((kn[0]+fv[0],kn[1]+fv[1],t))
+        cols=[(255,244,226),(214,236,255),(170,206,240)]
+        for (x,y,t) in pts[:-1]:
+            rr=3 if t>0.5 else 2
+            for dy in range(-rr,rr+1):
+                for dx in range(-3,4):
+                    X_,Y_=int(round(x+dx)),int(round(y+dy))
+                    if 0<=X_<W and 0<=Y_<H and c.own[Y_,X_]==0 and ((X_+Y_)%2==0 or t>0.35) and abs(dx)<=rr+1:
+                        ci=0 if t>0.7 else (1 if t>0.4 else 2)
+                        c.img[Y_,X_,:3]=cols[ci]; c.img[Y_,X_,3]=255; c.own[Y_,X_]=90
+        pid_order[90]=0
     c.order=pid_order
     return c.finish()
 GUARD_L=(-15,125)
@@ -228,10 +253,12 @@ POSES={
          {'legs':{-1:(-3,0,3),1:(4,0,0)},'arms':{-1:(10,15),1:(-8,10)},'LEAN':-1},
          {'BOB':-1,'legs':{-1:(0,0,1)}}],
  'punch':[{'arms':{1:(25,120),-1:GUARD_L},'LEAN':-1,'order':['legs','torso','arms','head']},
-          {'arms':{1:(80,-8),-1:GUARD_L},'LEAN':-2,'HDX':1,'legs':{1:(6,0,0)}},
+          {'arms':{1:(62,40),-1:GUARD_L},'LEAN':0,'smear':[('arm',1,(25,120))]},
+          {'arms':{1:(80,-8),-1:GUARD_L},'LEAN':-2,'HDX':1,'legs':{1:(6,0,0)},'smear':[('arm',1,(55,50))]},
           {'arms':{1:(55,55),-1:GUARD_L},'LEAN':1}],
  'kick':[{'legs':{1:(40,70,0)},'arms':{1:(-10,120),-1:GUARD_L},'LEAN':-2},
-         {'legs':{1:(82,0,0)},'arms':{1:(-15,130),-1:(30,40)},'LEAN':-4,'HDX':-1},
+         {'legs':{1:(64,30,0)},'arms':{1:(-12,125),-1:(20,60)},'LEAN':-3,'smear':[('leg',1,(40,70))]},
+         {'legs':{1:(82,0,0)},'arms':{1:(-15,130),-1:(30,40)},'LEAN':-4,'HDX':-1,'smear':[('leg',1,(58,30))]},
          {'legs':{1:(30,40,0)},'arms':{1:(-10,120),-1:GUARD_L},'LEAN':-2}],
  'block':[{'arms':{-1:(-38,110,0.4),1:(-38,110,0.4)},'HDY':2,'BOB':1,'order':['legs','torso','head','arms']}],
  'hurt':[{'arms':{-1:(55,20),1:(50,25)},'LEAN':-3,'HDX':-1,'legs':{-1:(6,0,0),1:(8,0,0)}}],

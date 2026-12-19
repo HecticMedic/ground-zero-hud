@@ -37,7 +37,7 @@ HAIR={
 'backcap':{1:"....OOOOOOO....",2:"...OPPPQQQRO...",3:"..OPPPQQQQRRO..",4:"..OPPQQQQRRRO..",
   5:".OdRRRdddRRRRO.",6:".Ocb.c.b...bcO.",7:"Oc...........cO",8:"Oc...........cO",9:"Od...........dO",10:"Od...........dO",11:".O...........O."},
 'short':{2:".....OOOOO.....",3:"...OObbbbbOO...",4:"..ObaabbbbccO..",5:".ObaabbbbbbccO.",6:".Obab.b...bccO.",7:".Ob.........cO."},
-'mohawk':{0:".....OOOOO.....",1:"....OaabbcO....",2:"....OabbbcO....",3:".....abbbc.....",4:"......bbc......",5:"...C.......C...",6:"..C.........C.."},
+'mohawk':{0:"......OOO......",1:".....OaabO.....",2:"....OaabbcO....",3:"....OabbbcO....",4:".....abbbc.....",5:"......bbc......",6:"...C.......C...",7:"..C.........C.."},
 'bob':{1:"....OOOOOOO....",2:"...ObaabbbbcO..",3:"..ObaabbbbbccO.",4:".ObaabbbbbbccdO",5:".ObabbbbbbbbcdO",6:".Obab.b...bccdO",
   7:"Obb.........cdO",8:"Obb.........cdO",9:"Obb.........cdO",10:"Obb.........cdO",11:"Obb.........cdO",12:"Obb.........cdO",13:".Obb.......cdO.",14:"..OO.......OO.."},
 'ponytail':{2:".....OOOOO.....",3:"...OObbbbbOO...",4:"..ObaabbbbccO..",5:".ObaabbbbbbccO.",6:".Obab.b...bccOO",7:".Ob.........cbO",8:"............OcO",9:"............OcO",10:"............ObO",11:"............OcO",12:".............O."},

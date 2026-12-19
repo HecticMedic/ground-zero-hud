@@ -56,9 +56,9 @@ class Char:
             up=Seg(f(locS(R.UP_O,t,c.s)),fv(locV(R.UP_V,t,c.s)),m,dU)
             fo=Seg(f(locS(R.FO_O,t,c.s)),fv(locV(R.FO_V,t,c.s)),m,dF)
         fc=(R.FIST_C[0]*c.arm,R.FIST_C[1]*c.s)
-        fo_pts=[(fc[0]+dx*c.arm*1.15,fc[1]+dy*c.arm*1.15) for dx,dy in ((-3.8,-3.2),(3.8,-3.2),(4.3,-0.5),(3.6,3.3),(-3.6,3.3),(-4.3,-0.5))]
+        fo_pts=[(fc[0]+dx*c.arm*1.4,fc[1]+dy*c.arm*1.4) for dx,dy in ((-3.8,-3.2),(3.8,-3.2),(4.3,-0.5),(3.6,3.3),(-3.6,3.3),(-4.3,-0.5))]
         fd=[(fc[0]+dx,fc[1]+1,c.S[3]) for dx in (-1,1)]
-        fi=Seg(f(fo_pts),fv([(fc[0],fc[1],4.6*c.arm*1.15,4.0*c.arm*1.15)]),c.S,fd if sd<0 else [(-a,b,cc) for a,b,cc in fd])
+        fi=Seg(f(fo_pts),fv([(fc[0],fc[1],4.6*c.arm*1.4,4.0*c.arm*1.4)]),c.S,fd if sd<0 else [(-a,b,cc) for a,b,cc in fd])
         return up,fo,fi
     def leg_parts(c,sd):
         f=(lambda p:p) if sd<0 else mir; fv=(lambda v:v) if sd<0 else mirv
@@ -67,7 +67,7 @@ class Char:
         th=Seg(f(locS(R.TH_O,w,s)),fv(locV([(0,7,5.2,9),(-0.3,13.5,4.6,3.6)],w,s)),P,dT,amb=0.22,bands=(0.86,0.58,0.3))
         dS=[(x*w,6.5*s,P[3]) for x in (-2,-1,0,1)]+[(x*w,8.5*s,P[3]) for x in (-1,0,1,2)]
         sn=Seg(f(locS(R.SN_O,w,s)),fv(locV(R.SN_V,w,s)),P,dS,amb=0.2)
-        bo_o=[(x*w,y*s) for x,y in R.BO_O]; 
+        bo_o=[(x*w*1.18,y*s+(1-s)*0) for x,y in R.BO_O]; 
         bo=Seg(f(bo_o),fv(locV(R.BO_V,w,s)),c.B,[((x*w if sd<0 else -x*w),R.BO_O[-1][1]*s-0.5,(150,140,146)) for x in range(-4,6)])
         return th,sn,bo
     def torso_parts(c):
