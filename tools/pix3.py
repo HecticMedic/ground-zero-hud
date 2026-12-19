@@ -14,10 +14,13 @@ def pixelize(a,H=142,ncol=28,shadow_shift=True):
             if not al[y,x]: continue
             h,l,s=colorsys.rgb_to_hls(*rgb[y,x])
             l2=min(1,max(0,(l-0.5)*1.25+0.5))
+            c=np.array(colorsys.hls_to_rgb(h,l2,min(1,s*1.05)))
             if shadow_shift:
-                if l2<0.38: h=(h*0.45+0.74*0.55); s=min(1,s*0.9+0.1)
-                elif l2>0.7: h=(h*0.85+0.09*0.15)
-            out[y,x]=colorsys.hls_to_rgb(h,l2,min(1,s*0.9))
+                if l2<0.4:
+                    t=(0.4-l2)/0.4*0.45; c=c*(1-t)+np.array([0.16,0.10,0.26])*t
+                elif l2>0.72:
+                    t=(l2-0.72)/0.28*0.25; c=c*(1-t)+np.array([1.0,0.92,0.78])*t
+            out[y,x]=c
     img=Image.fromarray((out*255).astype('uint8'),'RGB')
     q=img.quantize(ncol,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).convert('RGB')
     qa=np.array(q)
