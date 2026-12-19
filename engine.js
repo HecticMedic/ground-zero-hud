@@ -304,7 +304,7 @@ function ambFrame(sp,sx,fh,c){
   x.globalCompositeOperation='source-over';
   return t;
 }
-const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer','agnes'];
+const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer','agnes','keys_home'];
 function drawSprite(g,p,feet){
   const now=performance.now(),base=img('spr/'+p.s+'.png');
   let sp=base,pose=poseOf(p.s),x=p.x,moving=false,walk=null,t0=Math.max(T0,base._lt||0);
@@ -324,7 +324,7 @@ function drawSprite(g,p,feet){
   const hd=fh>100,oy=hd?-90.5:-90;
   const fi=animFrame(p,pose,n,Math.max(0,now-t0),hd),k=p.sc||1,fy=Math.round(feet+(p.z||0));x=Math.round(x);
   {const rw=Math.round((String(p.s).endsWith('_down')?26:12)*k);g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(x-rw+2,fy-1,rw*2-4,1);g.fillRect(x-rw,fy,rw*2,1);g.fillRect(x-rw+2,fy+1,rw*2-4,1);g.globalAlpha=1;}
-  let src=sp,sx=fi*fh;const sc_=S.scene||{},amb=sc_.amb===false?null:(sc_.amb||BG_AMB[sc_.bg]);
+  let src=sp,sx=fi*fh;const sc_=S.scene||{},amb=sc_.amb===false?null:(S.amb||sc_.amb||BG_AMB[S.bg||sc_.bg]);
   g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);
   if(amb&&hd){let a=null;try{a=ambFrame(sp,sx,fh,amb)}catch(e){}if(a)g.drawImage(a,0,0,fh,fh,-48,oy,96,96);else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96)}
   else g.drawImage(src,sx,0,fh,fh,-48,oy,96,96);
@@ -332,7 +332,7 @@ function drawSprite(g,p,feet){
   g.restore();
 }
 function drawImageScene(g){
-  const sc=S.scene,feet=sc.feet||160,bg=img('bg/'+sc.bg+'.png');
+  const sc=S.scene,feet=sc.feet||160,bg=img('bg/'+(S.bg||sc.bg)+'.png');
   g.imageSmoothingEnabled=false;
   if(loaded(bg))g.drawImage(bg,0,0,W2,H2);else{g.fillStyle='#120c16';g.fillRect(0,0,W2,H2)}
   const ps=S.props||[];
@@ -356,12 +356,28 @@ function drawImageScene(g){
   if(sc.tint){g.globalAlpha=sc.tint[1]||.15;g.fillStyle=sc.tint[0];g.fillRect(0,0,W2,H2);g.globalAlpha=1}
 }
 
+/* v9.1: on a narrow screen (a phone) the view zooms in on the people so they are not tiny.
+   Returns [zoom, left, top] in logical px. scene.zoom: false = never, a number = force it. scene.cam = centre x. */
+function viewOf(cv){
+  const sc=S.scene||{},n=Math.max(1,Math.round(cv.width/W2)),feet=sc.feet||160;
+  if(sc.zoom===false)return[1,0,0];
+  const ps=(S.props||[]).filter(p=>p.t==='p');if(!ps.length)return[1,0,0];
+  let lo=1e9,hi=-1e9;ps.forEach(p=>{[p.x,p.move&&p.move.to].forEach(x=>{if(x!=null&&!isNaN(+x)){lo=Math.min(lo,+x);hi=Math.max(hi,+x)}})});
+  const fit=W2/(hi-lo+92);let z=1;
+  if(typeof sc.zoom==='number')z=Math.max(1,Math.min(2,sc.zoom));
+  else if((cv.clientWidth||640)<480){let odd=0;for(let m=2*n;m>n;m--){const c=m/n;if(c>fit)continue;if(m%2===0){z=c;break}if(!odd)odd=c}if(z===1&&odd)z=odd}
+  if(z===1)return[1,0,0];
+  const vw=W2/z,vh=H2/z,cx=sc.cam!=null&&!isNaN(+sc.cam)?+sc.cam:(lo+hi)/2;
+  return[z,Math.max(0,Math.min(W2-vw,cx-vw/2)),Math.max(0,Math.min(H2-vh,feet-84))];
+}
 function drawScene(){
   const cv=CV;if(!cv)return;
   const g=cv.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
   if(S.scene.bg){
-    const k=cv.width/W2;g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+    const k=cv.width/W2,v=viewOf(cv),kz=k*v[0];
+    g.fillStyle='#120c16';g.fillRect(0,0,cv.width,cv.height);
+    g.setTransform(kz,0,0,kz,-Math.round(v[1]*kz),-Math.round(v[2]*kz));g.imageSmoothingEnabled=false;
     try{drawImageScene(g)}catch(e){}
     g.setTransform(1,0,0,1,0,0);return}
   const sc=S.scene,set=sc.set||'street',sky=sc.sky||'night',ind=INDOOR[set];
@@ -545,7 +561,7 @@ const CSS=`.gz{background:#120c16;color:#efe6d4;border-radius:12px;padding:10px;
 .gz button.go,.gz button.go:hover{background:#e8312f!important;color:#fff!important;opacity:1!important;border:0!important;font-family:inherit!important;padding:0 14px!important}
 .gz .err{font-size:13px;color:#ff8a7a;min-height:16px;margin-top:4px}
 .gz .rr{display:flex;align-items:center;gap:8px}
-.gz button.snd,.gz button.snd:hover{background:#2a1f33!important;color:#f4ecdb!important;border:1px solid #5a4466!important;opacity:1!important;font-family:inherit!important;font-size:11px!important;min-height:44px!important;min-width:44px!important;padding:0 8px!important;border-radius:6px!important}
+.gz button.snd,.gz button.snd:hover{background:#2a1f33!important;color:#f4ecdb!important;border:1px solid #5a4466!important;opacity:1!important;font-family:inherit!important;font-size:11px!important;min-height:36px!important;min-width:44px!important;padding:0 8px!important;border-radius:6px!important}
 .gz .tb canvas.pf{image-rendering:pixelated}`;
 function bar(label,v,color){if(!v)return'';const [a,b]=v;return '<div class="row" style="margin-top:4px"><span style="width:34px">'+label+'</span><div class="bar"><i style="width:'+Math.max(0,Math.min(100,a/b*100))+'%;background:'+color+'"></i></div><span>'+esc(a)+'/'+esc(b)+'</span></div>'}
 function send(t){try{if(typeof window.sendPrompt==='function')window.sendPrompt(t)}catch(e){}}
@@ -553,23 +569,23 @@ let GEN=0;
 function render(el,data){
   const myGen=++GEN;
   S={scene:data.scene||{}};
-  S.props=S.scene.props||[];
+  S.props=S.scene.props||[];S.bg=S.scene.bg;S.amb=null;
   parts=[];drops=[];parts2=[];drops2=[];T0=performance.now();
   if(!document.getElementById('gz-css')){const st=document.createElement('style');st.id='gz-css';st.textContent=CSS;document.head.appendChild(st)}
   const b=data.bars||{};
   const pages=(data.pages&&data.pages.length?data.pages:[{who:data.who,text:data.text||'',roll:data.roll,face:data.face}]);
   el.innerHTML='<div class="gz">'+
-    '<div class="row" style="margin-bottom:6px"><span style="color:#e8312f">'+esc(data.title||S.scene.place||'')+'</span><span class="rr"><span>'+esc(data.right||'')+'</span><button class="snd" aria-pressed="'+(AU.on?'true':'false')+'" aria-label="Toggle sound">'+sndLabel()+'</button></span></div>'+
+    '<div class="row" style="margin-bottom:6px"><span style="color:#e8312f">'+esc(data.title||S.scene.place||'')+'</span><span class="rr" style="padding-right:96px"><span>'+esc(data.right||'')+'</span></span></div>'+
     (S.scene.bg?'<canvas width="640" height="360" style="aspect-ratio:320/180" role="img" aria-label="'+esc(S.scene.place||'Scene')+'"></canvas>':'<canvas width="160" height="96" role="img" aria-label="'+esc(S.scene.place||'Scene')+'"></canvas>')+
     '<div style="margin-top:4px">'+bar('HP',b.hp,'#e8312f')+bar('SP',b.sp,'#b9b3a6')+bar('HUM',b.hum,'#56c2c4')+'</div>'+
     (data.order?'<div class="chips">'+data.order.map(o=>'<span class="chip'+(o.now?' now':'')+(o.foe?' foe':'')+(o.out?' out':'')+'">'+esc(o.n)+(o.i!=null?' '+esc(o.i):'')+'</span>').join('')+'</div>':'')+
     (data.chips?'<div class="chips">'+data.chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div>':'')+
-    '<div class="box" role="button" tabindex="0" aria-label="Next page"></div><div class="pg"><button class="pv">\u25c0 Back</button><span class="pn"></span><button class="nxb">Next \u25b6</button></div>'+
+    '<div class="box" role="button" tabindex="0" aria-label="Next page"></div><div class="pg"><button class="pv">\u25c0 Back</button><span class="pn"></span><button class="snd" aria-pressed="'+(AU.on?'true':'false')+'" aria-label="Toggle sound">'+sndLabel()+'</button><button class="nxb">Next \u25b6</button></div>'+
     (data.choices||[]).map((c,i)=>'<button class="ch" data-i="'+i+'"><span>\u25b6</span> '+esc(c)+' \u2197</button>').join('')+
     '<div class="own"><input placeholder="Or write your own\u2026" aria-label="Write your own move"><button class="go">Send \u2197</button></div><div class="err"></div></div>';
   CV=el.querySelector('.gz canvas');
   /* keep every logical pixel a whole number of device pixels */
-  const fitGrid=()=>{try{if(!S.scene.bg)return;const w=CV.parentElement.clientWidth,dpr=window.devicePixelRatio||1,n=Math.max(1,Math.floor(w*dpr/320)),cw=n*320/dpr;CV.style.width=cw+'px';CV.style.height=(cw*180/320)+'px';CV.style.margin='0 auto'}catch(e){}};
+  const fitGrid=()=>{try{if(!S.scene.bg)return;const w=CV.parentElement.clientWidth,dpr=window.devicePixelRatio||1,n=Math.max(1,Math.floor(w*dpr/320)),cw=n*320/dpr;CV.style.width=cw+'px';CV.style.height=(cw*180/320)+'px';CV.style.margin='0 auto';const bw=Math.max(2,Math.min(8,n))*320;if(CV.width!==bw){CV.width=bw;CV.height=bw*180/320}}catch(e){}};
   fitGrid();try{window.addEventListener('resize',fitGrid)}catch(e){}
   const box=el.querySelector('.box'),pn=el.querySelector('.pn');let cur=0,shown=-1;
   function portrait(P){
@@ -599,8 +615,9 @@ function render(el,data){
     el.querySelector('.pv').style.visibility=cur?'visible':'hidden';el.querySelector('.nxb').style.visibility=last?'hidden':'visible';
     if(cur!==shown){
       shown=cur;
-      let pr=S.scene.props||[];
-      for(let k=0;k<=cur;k++)if(pages[k]&&pages[k].props)pr=pages[k].props;
+      let pr=S.scene.props||[],pb=S.scene.bg,pa=null;
+      for(let k=0;k<=cur;k++){if(pages[k]&&pages[k].props)pr=pages[k].props;if(pages[k]&&pages[k].bg){pb=pages[k].bg;pa=pages[k].amb||null}}
+      S.bg=pb;S.amb=pa;
       if(pr!==S.props)T0=performance.now();
       S.props=pr;
       if(P.sfx)sfxPlay(P.sfx);
@@ -622,5 +639,5 @@ function render(el,data){
   ambApply();
   if(RM){for(let i=0;i<30;i++)drawScene()}else{let lt=0;const loop=ts=>{if(myGen!==GEN)return;if(!lt||ts-lt>=62){lt=ts||1;frame++;try{drawScene()}catch(e){}}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
-window.GZ={render,version:'6.0',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
+window.GZ={render,version:'9.1',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
 })();
