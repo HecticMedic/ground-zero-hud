@@ -48,13 +48,15 @@ CAST={
 }
 PBG={'dec':(40,52,70),'keys':(60,40,80),'rina':(56,60,44),'mateo':(66,56,40),'rooster':(70,40,36),'nico':(36,46,74),'dell':(70,50,40),'abbess':(40,60,80),'sayer':(50,58,66)}
 out='/tmp/px/out'; os.makedirs(out+'/spr',exist_ok=True); os.makedirs(out+'/por',exist_ok=True)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from palette import remap
 for name,(ch,wanted) in CAST.items():
     A=anims(ch,wanted)
-    for a,img in A.items(): img.save(f'{out}/spr/{name}_{a}.png')
+    for a,img in A.items(): remap(img).save(f'{out}/spr/{name}_{a}.png')
     if name in PBG:
         f=ch.build({}); bb=f.getbbox(); top=bb[1]
         crop=f.crop((CX-11,top-3,CX+10,top+18))
         p=Image.new('RGBA',(21,21),PBG[name]+(255,)); p.alpha_composite(crop)
         q=Image.new('RGBA',(128,128),PBG[name]+(255,)); q.alpha_composite(p.resize((126,126),Image.NEAREST),(1,1))
-        q.save(f'{out}/por/{name}.png')
+        remap(q).save(f'{out}/por/{name}.png')
 print(len(os.listdir(out+'/spr')),len(os.listdir(out+'/por')))

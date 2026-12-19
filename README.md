@@ -71,3 +71,5 @@ Everything below is additive; old data keeps working (non-image scenes, 96 px si
 - Anims: dec stand/walk/punch/kick/block/down; keys stand/walk/aim/shoot/down; rina crutch/down; mateo, rooster, nico, dell stand/walk/aim/shoot/down; abbess, sayer stand/walk/punch/down; NPC kit (ganger, thug, borg, worker, firefighter, medic, elder, civilian, runner, kid) stand/punch/down; (ganger2, masked, suit, guard, cop) stand/aim/shoot/down.
 - Portraits: 21x21 pixel busts scaled 6x into 128x128, for dec, keys, rina, mateo, rooster, nico, dell, abbess, sayer.
 - To add someone: add a line to CAST in castall.py (height, bulk, skin, top, sleeves, pants, hair palette, style cap/bob/mohawk/ponytail/short/bald/hood, extras), rerun it, copy the files in, commit, bump the pin.
+
+- Master palette (Dec 18, 2026): every backdrop, sprite and portrait is remapped to the 48-color cyberpunk palette in `tools/px/palette.py` (nearest color in Lab space). castall.py does it automatically; for new backdrops, run `remap()` on the 320x180 image before doubling.
