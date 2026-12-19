@@ -289,6 +289,7 @@ function flashFrame(sp,sx,fh){
   c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,255,255,.75)';c.fillRect(0,0,fh,fh);
   return t;
 }
+const POR=['dec','keys','rina','mateo','rooster','nico','dell','abbess','sayer'];
 function drawSprite(g,p,feet){
   const now=performance.now(),base=img('spr/'+p.s+'.png');
   let sp=base,pose=poseOf(p.s),x=p.x,moving=false,walk=null,t0=Math.max(T0,base._lt||0);
@@ -308,8 +309,9 @@ function drawSprite(g,p,feet){
   const fi=animFrame(p,pose,n,Math.max(0,now-t0)),k=p.sc||1,fy=feet+(p.z||0);
   g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,fy,(String(p.s).endsWith('_down')?30:14)*k,3,0,0,7);g.fill();g.globalAlpha=1;
   let src=sp,sx=fi*fh;
-  if(p.hit&&frame%8<4){src=flashFrame(sp,sx,fh);sx=0}
-  g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);g.drawImage(src,sx,0,fh,fh,-48,-90,96,96);g.restore();
+  g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);g.drawImage(src,sx,0,fh,fh,-48,fh>100?-94:-90,96,96);
+  if(p.hit&&frame%8<4){g.globalAlpha=.5;g.drawImage(flashFrame(sp,sx,fh),0,0,fh,fh,-48,fh>100?-94:-90,96,96);g.globalAlpha=1}
+  g.restore();
 }
 function drawImageScene(g){
   const sc=S.scene,feet=sc.feet||160,bg=img('bg/'+sc.bg+'.png');
@@ -422,8 +424,9 @@ const SFX={
   beep(t){tone('square',880,880,t,.07,.16)}
 };
 function sfxPlay(names){
-  if(!auRunning()||!names)return;
-  (Array.isArray(names)?names:[names]).forEach(n=>{try{if(SFX[n])SFX[n](AU.ctx.currentTime+.01)}catch(e){}});
+  if(!names||!AU.on||!AU.ctx)return;
+  const go=()=>(Array.isArray(names)?names:[names]).forEach(n=>{try{if(SFX[n])SFX[n](AU.ctx.currentTime+.01)}catch(e){}});
+  if(AU.ctx.state==='running')go();else{try{Promise.resolve(AU.ctx.resume()).then(go).catch(()=>{})}catch(e){}}
 }
 /* ambient loops: each builder returns {stop()} */
 function ambBus(){
@@ -553,7 +556,7 @@ function render(el,data){
     try{
       const pf=P.face||LOOKS[String(P.who||'').toLowerCase()];
       const nm=String(P.por||P.who||'').toLowerCase().replace(/[^a-z0-9_-]/g,'');
-      const tryImg=nm&&(P.por||!P.face);
+      const tryImg=nm&&(P.por||(!P.face&&POR.indexOf(nm)>=0));
       const drawFace=()=>{if(pf){pc.width=16;pc.height=16;pc.style.display='';face(pc,pf)}else pc.style.display='none'};
       const drawIm=im=>{pc.width=128;pc.height=128;pc.style.display='';const c=pc.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0,128,128)};
       if(!tryImg){drawFace();return}
@@ -577,8 +580,8 @@ function render(el,data){
       shown=cur;
       let pr=S.scene.props||[];
       for(let k=0;k<=cur;k++)if(pages[k]&&pages[k].props)pr=pages[k].props;
+      if(pr!==S.props)T0=performance.now();
       S.props=pr;
-      T0=performance.now();
       if(P.sfx)sfxPlay(P.sfx);
     }
   }
@@ -596,7 +599,7 @@ function render(el,data){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   buildWorld(S.scene);
   ambApply();
-  if(RM){for(let i=0;i<30;i++)drawScene()}else{const loop=()=>{if(myGen!==GEN)return;frame++;try{drawScene()}catch(e){}setTimeout(()=>requestAnimationFrame(loop),83)};loop()}
+  if(RM){for(let i=0;i<30;i++)drawScene()}else{let lt=0;const loop=ts=>{if(myGen!==GEN)return;if(!lt||ts-lt>=62){lt=ts||1;frame++;try{drawScene()}catch(e){}}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
 window.GZ={render,version:'5.0',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
 })();

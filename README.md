@@ -4,7 +4,7 @@ A small pixel-art game screen engine for a solo tabletop game played in chat. No
 
 ```html
 <div id="gz"></div>
-<script src="https://cdn.jsdelivr.net/gh/HecticMedic/ground-zero-hud@v1/engine.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/HecticMedic/ground-zero-hud@COMMIT/engine.js"></script>
 <script>GZ.render(document.getElementById('gz'), {
   title: "Alley behind 31", right: "Round 2",
   scene: { place, sky: "night|dusk|day|dawn", set: "street|dock|roof|interior|bay|counter", weather: "none|rain|fog|cold", seed, props: [...] },
@@ -49,3 +49,16 @@ Everything below is additive; old data keeps working (non-image scenes, 96 px si
   - `page.sfx`: a name or an array of names, played when that page is shown (only if sound is ON and running). Names: `punch`, `kick`, `shot`, `smg` (3 rapid shots), `horn` (air horn), `radio`, `hit`, `door`, `glass`, `siren`, `beep`. Choice buttons play a soft `beep` when sound is on.
   - `scene.ambient`: `"rain"`, `"fire"`, `"city"` or `"hum"`; a loop that starts when sound is on and stops when it is turned off.
 - Nothing throws if images fail to load or `window.sendPrompt` is missing. `GZ._sfx` exposes `play`, `names`, `AU` for testing.
+
+
+## v5 reference (current)
+- Backdrops (`scene.bg`, 640x360 art, data in 320x180 logical coords, floor at y=160): bay, alley, street, counter, docks, roof, okoro, kess, pumphouse, terminal, market, achebe; plus `bay_day`, `bay_rain`, `bay_fire`, `alley_day`, `alley_rain`, `alley_fire`, `street_day`, `street_rain`, `street_fire`. The `_rain` art has wet floors but no streaks, so add `weather:"rain"` for falling rain.
+- Sprite strips (`spr/NAME_ANIM.png`, 192 px square frames, drawn 96x96 logical):
+  - dec: stand, walk, punch, kick, block, down
+  - keys: stand, walk, aim, down
+  - mateo, rooster, nico: stand, walk, aim, shoot, down
+  - rina: crutch, down (no walk)
+  - dell, abbess, sayer: stand, walk, plus punch or aim/shoot, down
+  - NPC kit (ganger, ganger2, masked, suit, guard, thug, borg, worker, firefighter, medic, elder, cop, civilian, runner, kid): stand, down, plus punch or aim+shoot
+  - stand/crutch/walk loop; aim and block are single frames; punch, kick, shoot, down play once and replay when the page's props change.
+- Portraits (`por/`): dec, keys, rina, mateo, rooster, nico, dell, abbess, sayer. Other speakers use the code-drawn face (`face` or the built-in looks), or none.
