@@ -112,10 +112,19 @@ class Char:
                 D.append((int(round(hx+sx*ex)),int(round(hy-hr*0.22)),PAL[hc][2] if hc in PAL else (60,50,70)))
         if 'mask' not in s.extras:
             for dx in (-1,0,1): D.append((int(round(hx+dx)),int(round(hy+hr*0.62)),PAL[s.skin][3]))
+        if 'beard' in s.extras:
+            for dx in range(-3,4):
+                for dy in (0.55,0.8,1.0):
+                    D.append((int(round(hx+dx)),int(round(hy+hr*dy)),PAL[hc][2] if hc in PAL else (60,50,70)))
+        if 'glasses' in s.extras:
+            for sx in (-1,1):
+                for dx in (-1,0,1): D.append((int(round(hx+sx*ex+dx)),int(round(hy)),(30,30,40)))
         if 'tattoos' in s.extras:
             for side in (-1,1):
                 ax=int(round(CX+side*9.6*b+L)); ay=int(round(shY+5*k))
-                D+=[(ax,ay,(200,56,52)),(ax+1,ay,(200,56,52)),(ax,ay+1,(46,54,104)),(ax+side,ay+2,(64,170,160))]
+                for i in range(int(9*k)):
+                    c=((46,54,104),(200,56,52),(46,54,104),(64,170,160),(220,180,60))[i%5]
+                    D+=[(ax,ay+i,c),(ax-side,ay+i,c if i%2 else PAL[s.skin][2])]
         if 'deck' in s.extras:
             h=hands[1]; D+=[(int(h[0])+x,int(h[1])+2,(64,216,232)) for x in (1,2,3)]
         if 'stetho' in s.extras:
@@ -131,12 +140,12 @@ class Char:
         return img
 POSES={
  'stand':[{},{'BOB':1}],
- 'walk':[{'footL':(-5,0),'footR':(4,1.5),'handL':(-12,15),'handR':(8,15)},
-         {'footL':(-2,1),'footR':(2,0),'BOB':-0.5},
-         {'footL':(-4,1.5),'footR':(5,0),'handL':(-8,15),'handR':(12,15)},
-         {'footL':(-2,0),'footR':(2,1),'BOB':-0.5}],
+ 'walk':[{'footL':(-7,0),'footR':(6,2.5),'handL':(-14,14),'handR':(6,15),'LEAN':1},
+         {'footL':(-3,1.5),'footR':(2,0),'BOB':-1},
+         {'footL':(-6,2.5),'footR':(7,0),'handL':(-6,15),'handR':(14,14),'LEAN':1},
+         {'footL':(-2,0),'footR':(3,1.5),'BOB':-1}],
  'punch':[{'LEAN':-1,'elbR':(4,4),'handR':(2,-2),'footR':(5,0)},
-          {'LEAN':2,'elbR':(14,1),'handR':(19,1),'footR':(6,0),'footL':(-5,0),'handL':(4,8),'elbL':(-6,8)},
+          {'LEAN':2,'elbR':(15,-1),'handR':(21,-1.5),'footR':(7,0),'footL':(-6,0),'handL':(3,3),'elbL':(-6,7),'HDX':1},
           {'LEAN':1,'elbR':(10,5),'handR':(12,4),'footR':(5,0)}],
  'kick':[{'kneeR':(6,14),'footR':(4,6),'LEAN':-1},
          {'kneeR':(9,13),'footR':(18,13),'LEAN':-2,'handL':(-10,9),'handR':(4,6),'elbR':(8,5)},
@@ -157,7 +166,9 @@ def rotate_down(img,deg):
     big=Image.new('RGBA',(96,96),(0,0,0,0)); big.alpha_composite(img,(48-CX,90-FEET))
     r=big.rotate(deg,resample=Image.NEAREST,center=(48,90))
     bb=r.getbbox(); 
-    if bb: r=r.transform(r.size,Image.AFFINE,(1,0,0,0,1,bb[3]-91),resample=Image.NEAREST)
+    if bb:
+        dx=max(0,bb[2]-93)-max(0,2-bb[0])
+        r=r.transform(r.size,Image.AFFINE,(1,0,dx,0,1,bb[3]-91),resample=Image.NEAREST)
     return r
 def anims(ch,wanted):
     out={}

@@ -301,13 +301,13 @@ function drawSprite(g,p,feet){
     const secs=Math.max(.05,+p.move.secs||1);
     const mt0=Math.max(T0,base._lt||0,(walk&&loaded(walk)&&walk._lt)||0);
     const f=RM?1:Math.max(0,Math.min(1,(now-mt0)/1000/secs));
-    x=p.x+(p.move.to-p.x)*f;moving=f<1;
+    x=Math.round(p.x+(p.move.to-p.x)*f);moving=f<1;
     if(moving&&walk&&loaded(walk)){sp=walk;pose='walk';t0=mt0}
   }
   if(!loaded(sp))return;
   const fh=sp.naturalHeight,n=Math.max(1,Math.round(sp.naturalWidth/fh));
-  const fi=animFrame(p,pose,n,Math.max(0,now-t0)),k=p.sc||1,fy=feet+(p.z||0);
-  g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,fy,(String(p.s).endsWith('_down')?30:14)*k,3,0,0,7);g.fill();g.globalAlpha=1;
+  const fi=animFrame(p,pose,n,Math.max(0,now-t0)),k=p.sc||1,fy=Math.round(feet+(p.z||0));x=Math.round(x);
+  {const rw=Math.round((String(p.s).endsWith('_down')?26:12)*k);g.globalAlpha=.35;g.fillStyle='#000';g.fillRect(x-rw+2,fy-1,rw*2-4,1);g.fillRect(x-rw,fy,rw*2,1);g.fillRect(x-rw+2,fy+1,rw*2-4,1);g.globalAlpha=1;}
   let src=sp,sx=fi*fh;
   g.save();g.translate(x,fy);g.scale(p.flip?-k:k,k);g.drawImage(src,sx,0,fh,fh,-48,fh>100?-94:-90,96,96);
   if(p.hit&&frame%8<4){g.globalAlpha=.5;g.drawImage(flashFrame(sp,sx,fh),0,0,fh,fh,-48,fh>100?-94:-90,96,96);g.globalAlpha=1}
@@ -550,6 +550,9 @@ function render(el,data){
     (data.choices||[]).map((c,i)=>'<button class="ch" data-i="'+i+'"><span>\u25b6</span> '+esc(c)+' \u2197</button>').join('')+
     '<div class="own"><input placeholder="Or write your own\u2026" aria-label="Write your own move"><button class="go">Send \u2197</button></div><div class="err"></div></div>';
   CV=el.querySelector('.gz canvas');
+  /* keep every logical pixel a whole number of device pixels */
+  const fitGrid=()=>{try{if(!S.scene.bg)return;const w=CV.parentElement.clientWidth,dpr=window.devicePixelRatio||1,n=Math.max(1,Math.floor(w*dpr/320)),cw=n*320/dpr;CV.style.width=cw+'px';CV.style.height=(cw*180/320)+'px';CV.style.margin='0 auto'}catch(e){}};
+  fitGrid();try{window.addEventListener('resize',fitGrid)}catch(e){}
   const box=el.querySelector('.box'),pn=el.querySelector('.pn');let cur=0,shown=-1;
   function portrait(P){
     const pc=box.querySelector('canvas.pf');if(!pc)return;
@@ -601,5 +604,5 @@ function render(el,data){
   ambApply();
   if(RM){for(let i=0;i<30;i++)drawScene()}else{let lt=0;const loop=ts=>{if(myGen!==GEN)return;if(!lt||ts-lt>=62){lt=ts||1;frame++;try{drawScene()}catch(e){}}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
-window.GZ={render,version:'5.0',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
+window.GZ={render,version:'6.0',_sfx:{play:sfxPlay,names:Object.keys(SFX),ambients:Object.keys(AMB),AU,ensure:auEnsure,toggle:sndToggle}};
 })();
