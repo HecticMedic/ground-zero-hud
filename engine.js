@@ -309,6 +309,12 @@ const CSS=`.gz{background:#120c16;color:#efe6d4;border-radius:12px;padding:10px;
 .gz .chip.now{border-color:#f2c14e;color:#f2c14e}.gz .chip.foe{border-color:#7a2a2a}.gz .chip.out{text-decoration:line-through;opacity:.5}
 .gz .box{border:2px solid #efe6d4;border-radius:4px;padding:10px;margin-top:8px;font-size:15px;line-height:1.5}
 .gz .box b{color:#e8312f;font-weight:400}
+.gz .box{position:relative;cursor:pointer;min-height:120px}
+.gz .pg{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:#a89bb0}
+.gz .pg button,.gz .pg button:hover{background:#2a1f33!important;color:#f4ecdb!important;border:1px solid #5a4466!important;opacity:1!important;font-family:inherit!important;padding:6px 12px!important;min-height:36px!important}
+.gz .nx{position:absolute;right:8px;bottom:4px;color:#e8312f;animation:gzb .7s steps(2) infinite}
+@keyframes gzb{50%{transform:translateY(3px)}}
+.gz .rl{display:block;margin-top:6px;font-size:13px;color:#f2c14e}
 .gz .tb{display:flex;gap:10px;align-items:flex-start}
 .gz .tb canvas{width:52px;height:52px;aspect-ratio:1;flex:none;border:2px solid #efe6d4;border-radius:4px}
 .gz .ask{color:#f2c14e;display:block;margin-top:4px}
@@ -325,19 +331,27 @@ function render(el,data){
   S={scene:data.scene||{}};
   if(!document.getElementById('gz-css')){const st=document.createElement('style');st.id='gz-css';st.textContent=CSS;document.head.appendChild(st)}
   const b=data.bars||{};
-  const pf=data.face||LOOKS[String(data.who||'').toLowerCase()];
+  const pages=(data.pages&&data.pages.length?data.pages:[{who:data.who,text:data.text||'',roll:data.roll,face:data.face}]);
   el.innerHTML='<div class="gz">'+
     '<div class="row" style="margin-bottom:6px"><span style="color:#e8312f">'+esc(data.title||S.scene.place||'')+'</span><span>'+esc(data.right||'')+'</span></div>'+
     '<canvas width="160" height="96" role="img" aria-label="'+esc(S.scene.place||'Scene')+'"></canvas>'+
     '<div style="margin-top:4px">'+bar('HP',b.hp,'#e8312f')+bar('SP',b.sp,'#b9b3a6')+bar('HUM',b.hum,'#56c2c4')+'</div>'+
     (data.order?'<div class="chips">'+data.order.map(o=>'<span class="chip'+(o.now?' now':'')+(o.foe?' foe':'')+(o.out?' out':'')+'">'+esc(o.n)+(o.i!=null?' '+esc(o.i):'')+'</span>').join('')+'</div>':'')+
     (data.chips?'<div class="chips">'+data.chips.map(c=>'<span class="chip">'+esc(c)+'</span>').join('')+'</div>':'')+
-    '<div class="box"><div class="tb">'+(pf?'<canvas class="pf" width="16" height="16"></canvas>':'')+'<div>'+(data.who?'<b>'+esc(data.who)+':</b> ':'')+esc(data.text||'')+'<span class="ask">'+esc(data.ask||'What do you do?')+'</span></div></div></div>'+
-    (data.roll?'<div class="roll">\ud83c\udfb2 '+esc(data.roll)+'</div>':'')+
+    '<div class="box" role="button" tabindex="0" aria-label="Next page"></div><div class="pg"><button class="pv">\u25c0 Back</button><span class="pn"></span><button class="nxb">Next \u25b6</button></div>'+
     (data.choices||[]).map((c,i)=>'<button class="ch" data-i="'+i+'"><span>\u25b6</span> '+esc(c)+' \u2197</button>').join('')+
     '<div class="own"><input placeholder="Or write your own\u2026" aria-label="Write your own move"><button class="go">Send \u2197</button></div><div class="err"></div></div>';
   CV=el.querySelector('canvas');
-  if(pf)face(el.querySelector('canvas.pf'),pf);
+  const box=el.querySelector('.box'),pn=el.querySelector('.pn');let cur=0;
+  function show(i){cur=Math.max(0,Math.min(pages.length-1,i));const P=pages[cur],last=cur===pages.length-1;
+    const pf=P.face||LOOKS[String(P.who||'').toLowerCase()];
+    box.innerHTML='<div class="tb">'+(pf?'<canvas class="pf" width="16" height="16"></canvas>':'')+'<div>'+(P.who?'<b>'+esc(P.who)+':</b> ':'')+esc(P.text||'')+(P.roll?'<span class="rl">\ud83c\udfb2 '+esc(P.roll)+'</span>':'')+(last?'<span class="ask">'+esc(data.ask||'What do you do?')+'</span>':'')+'</div></div>'+(last?'':'<span class="nx">\u25bc</span>');
+    if(pf)face(box.querySelector('canvas.pf'),pf);
+    pn.textContent=(cur+1)+' / '+pages.length;
+    el.querySelector('.pv').style.visibility=cur?'visible':'hidden';el.querySelector('.nxb').style.visibility=last?'hidden':'visible';}
+  box.addEventListener('click',()=>show(cur+1));box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(cur+1)}});
+  el.querySelector('.pv').addEventListener('click',()=>show(cur-1));el.querySelector('.nxb').addEventListener('click',()=>show(cur+1));
+  show(0);
   el.querySelectorAll('button.ch').forEach(bt=>bt.addEventListener('click',()=>send(data.choices[+bt.dataset.i])));
   const inp=el.querySelector('.own input'),err=el.querySelector('.err');
   inp.addEventListener('input',()=>err.textContent='');
@@ -347,5 +361,5 @@ function render(el,data){
   buildWorld(S.scene);
   if(RM){for(let i=0;i<30;i++)drawScene()}else{const loop=()=>{frame++;drawScene();setTimeout(()=>requestAnimationFrame(loop),83)};loop()}
 }
-window.GZ={render,version:'2'};
+window.GZ={render,version:'3'};
 })();
